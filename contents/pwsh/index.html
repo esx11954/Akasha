@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ゼロから学ぶ Windows PowerShell 実践入門</title>
+<style>
+:root{
+  --ink:#1c2733;
+  --paper:#f7f9fc;
+  --card:#ffffff;
+  --ps-blue:#012456;
+  --ps-blue-2:#0a3a7d;
+  --accent:#2472c8;
+  --prompt-yellow:#ffd75f;
+  --console-text:#eeeeee;
+  --muted:#5c6b7d;
+  --line:#dde4ee;
+  --handson:#e8f2ff;
+  --handson-border:#2472c8;
+  --warn-bg:#fff7e0;
+  --warn-border:#d9a400;
+  --ok:#1e8e5a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  background:var(--paper);color:var(--ink);
+  line-height:1.9;font-size:16px;
+}
+code,pre,.console,.kbd,kbd{
+  font-family:"Cascadia Code","Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
+}
+
+/* ===== layout ===== */
+.wrap{display:flex;max-width:1280px;margin:0 auto}
+nav#toc{
+  width:280px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;
+  padding:28px 18px 60px 24px;border-right:1px solid var(--line);background:var(--card);
+}
+main{flex:1;min-width:0;padding:0 48px 120px}
+@media(max-width:900px){
+  nav#toc{display:none}
+  main{padding:0 18px 80px}
+}
+
+/* ===== toc ===== */
+#toc .toc-title{font-size:12px;letter-spacing:.18em;color:var(--muted);margin-bottom:14px;font-weight:700}
+#toc .part{font-size:12.5px;font-weight:700;color:var(--ps-blue);margin:18px 0 6px;letter-spacing:.05em}
+#toc a{display:block;font-size:13.5px;color:var(--ink);text-decoration:none;padding:4px 8px;border-radius:6px;line-height:1.5}
+#toc a:hover{background:var(--handson);color:var(--accent)}
+#toc a .no{color:var(--muted);font-size:11.5px;margin-right:6px;font-family:Consolas,monospace}
+
+/* ===== hero ===== */
+header.hero{
+  background:linear-gradient(160deg,var(--ps-blue) 0%,#083568 55%,#0d4a8f 100%);
+  color:#fff;margin:0 -48px;padding:72px 48px 60px;position:relative;overflow:hidden;
+}
+@media(max-width:900px){header.hero{margin:0 -18px;padding:56px 22px 44px}}
+header.hero::after{
+  content:"PS C:\\> _";
+  position:absolute;right:-10px;bottom:-28px;font-family:Consolas,monospace;
+  font-size:120px;font-weight:700;color:rgba(255,255,255,.05);pointer-events:none;white-space:nowrap;
+}
+.hero .eyebrow{font-size:13px;letter-spacing:.25em;color:var(--prompt-yellow);font-weight:700;margin-bottom:14px}
+.hero h1{font-size:clamp(26px,4vw,42px);line-height:1.35;font-weight:800;letter-spacing:.02em}
+.hero p.lead{margin-top:18px;max-width:640px;font-size:15.5px;color:#cdddf5;line-height:2}
+.hero .badges{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}
+.hero .badge{font-size:12.5px;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 14px;color:#e5efff}
+
+/* ===== headings ===== */
+.part-head{
+  margin:80px 0 8px;padding-top:24px;
+  font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--accent);
+}
+h2.chapter{
+  font-size:26px;font-weight:800;line-height:1.5;margin:6px 0 4px;
+  padding-bottom:14px;border-bottom:3px solid var(--ps-blue);
+}
+h2.chapter .ch-no{
+  display:inline-block;background:var(--ps-blue);color:#fff;font-size:14px;
+  border-radius:6px;padding:2px 12px;margin-right:12px;vertical-align:4px;letter-spacing:.05em;
+}
+h3{font-size:19px;font-weight:700;margin:44px 0 12px;padding-left:12px;border-left:5px solid var(--accent)}
+h4{font-size:16px;font-weight:700;margin:28px 0 8px;color:var(--ps-blue-2)}
+p{margin:12px 0}
+section.chapter-body{margin-bottom:24px}
+.goal{
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:14px 20px;margin:18px 0 26px;font-size:14.5px;
+}
+.goal b{color:var(--accent)}
+
+/* ===== console (signature) ===== */
+.console{
+  background:var(--ps-blue);border-radius:10px;margin:18px 0;
+  box-shadow:0 6px 20px rgba(1,36,86,.25);overflow:hidden;
+}
+.console .bar{
+  display:flex;align-items:center;gap:8px;background:#e8ecf3;color:#333;
+  font-family:"Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
+  font-size:12px;padding:6px 12px;
+}
+.console .bar .dots{display:flex;gap:6px;margin-left:auto}
+.console .bar .dots i{width:10px;height:10px;border-radius:50%;background:#c3ccd9;display:block}
+.console .bar .ps-ico{
+  width:16px;height:16px;background:var(--ps-blue);color:#fff;border-radius:3px;
+  font-family:Consolas,monospace;font-size:9px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.console pre{
+  padding:16px 18px;color:var(--console-text);font-size:13.5px;line-height:1.75;
+  overflow-x:auto;white-space:pre;
+}
+.console .p{color:var(--prompt-yellow)} /* prompt */
+.console .c{color:#8fd48f}             /* comment */
+.console .o{color:#9fc7ff}             /* output emphasis */
+.console .dim{color:#95a7c4}           /* faded output */
+
+/* inline code */
+p code,li code,td code{
+  background:#e9eef7;border:1px solid #d4deee;border-radius:5px;
+  padding:1px 7px;font-size:.88em;color:#0a3a7d;
+}
+
+/* ===== hands-on box ===== */
+.handson{
+  background:var(--handson);border:1px solid #bcd6f5;border-left:6px solid var(--handson-border);
+  border-radius:10px;padding:20px 24px;margin:26px 0;
+}
+.handson .hs-label{
+  display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--accent);
+  font-size:15px;margin-bottom:8px;letter-spacing:.04em;
+}
+.handson ol{margin:8px 0 4px 22px}
+.handson li{margin:6px 0}
+
+/* ===== callouts ===== */
+.note,.warn,.tip{
+  border-radius:10px;padding:14px 20px;margin:20px 0;font-size:14.5px;border:1px solid;
+}
+.note{background:#f0f4fb;border-color:#c9d8ef}
+.note::before{content:"📘 メモ";display:block;font-weight:700;color:var(--ps-blue-2);margin-bottom:4px;font-size:13px}
+.warn{background:var(--warn-bg);border-color:#eed9a0}
+.warn::before{content:"⚠️ 注意";display:block;font-weight:700;color:#8a6400;margin-bottom:4px;font-size:13px}
+.tip{background:#eefaf3;border-color:#bfe6d0}
+.tip::before{content:"💡 ポイント";display:block;font-weight:700;color:var(--ok);margin-bottom:4px;font-size:13px}
+
+/* ===== tables ===== */
+table{border-collapse:collapse;width:100%;margin:18px 0;background:var(--card);font-size:14px}
+th,td{border:1px solid var(--line);padding:9px 14px;text-align:left;vertical-align:top}
+th{background:#eef3fa;color:var(--ps-blue-2);font-weight:700;white-space:nowrap}
+tr:nth-child(even) td{background:#fafcff}
+
+/* ===== exercise / answer ===== */
+details.answer{
+  background:var(--card);border:1px dashed #b9c6da;border-radius:10px;
+  padding:12px 20px;margin:14px 0;
+}
+details.answer summary{
+  cursor:pointer;font-weight:700;color:var(--accent);font-size:14.5px;list-style:none;
+}
+details.answer summary::before{content:"▶ ";font-size:12px}
+details.answer[open] summary::before{content:"▼ "}
+details.answer[open]{border-style:solid;border-color:var(--accent)}
+
+.exercise{
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:20px 24px;margin:30px 0;
+}
+.exercise .ex-label{font-weight:800;color:var(--ps-blue);font-size:15px;margin-bottom:8px}
+.exercise ol{margin:6px 0 6px 22px}
+.exercise li{margin:8px 0}
+
+.kbd,kbd{
+  border:1px solid #c2cbd9;border-bottom-width:2px;border-radius:5px;
+  background:#fff;padding:1px 8px;font-size:.85em;color:#333;
+}
+
+ul,ol{margin:10px 0 10px 24px}
+li{margin:4px 0}
+strong{color:var(--ps-blue-2)}
+footer{
+  margin-top:100px;padding-top:24px;border-top:1px solid var(--line);
+  font-size:13px;color:var(--muted);
+}
+.next-hint{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 20px;margin-top:36px;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav id="toc">
+  <div class="toc-title">目次 — CONTENTS</div>
+  <div class="part">第1部 基礎知識</div>
+  <a href="#ch1"><span class="no">01</span>PowerShellとは</a>
+  <a href="#ch2"><span class="no">02</span>環境構築</a>
+  <div class="part">第2部 基本文法</div>
+  <a href="#ch3"><span class="no">03</span>コマンドの基本</a>
+  <a href="#ch4"><span class="no">04</span>変数とデータ型</a>
+  <a href="#ch5"><span class="no">05</span>演算子</a>
+  <div class="part">第3部 制御構造</div>
+  <a href="#ch6"><span class="no">06</span>条件分岐</a>
+  <a href="#ch7"><span class="no">07</span>ループ処理</a>
+  <a href="#ch8"><span class="no">08</span>パイプライン</a>
+  <div class="part">第4部 関数とスクリプト</div>
+  <a href="#ch9"><span class="no">09</span>関数の作成</a>
+  <a href="#ch10"><span class="no">10</span>スクリプトファイル</a>
+  <div class="part">第5部 実務でよく使う操作</div>
+  <a href="#ch11"><span class="no">11</span>ファイル・フォルダ操作</a>
+  <a href="#ch12"><span class="no">12</span>プロセス・サービス管理</a>
+  <a href="#ch13"><span class="no">13</span>エラー処理</a>
+  <a href="#ch14"><span class="no">14</span>リモート操作</a>
+  <div class="part">第6部 応用・実務活用</div>
+  <a href="#ch15"><span class="no">15</span>外部データとの連携</a>
+  <a href="#ch16"><span class="no">16</span>AD / Microsoft 365 管理</a>
+  <a href="#ch17"><span class="no">17</span>自動化スクリプトの実践</a>
+</nav>
+
+<main>
+
+<header class="hero">
+  <div class="eyebrow">HANDS-ON TEXTBOOK</div>
+  <h1>ゼロから学ぶ<br>Windows PowerShell 実践入門</h1>
+  <p class="lead">コマンドを1行も打ったことがない方のための教材です。すべての章に「実際に手を動かす」ハンズオンが付いています。読むだけで終わらせず、必ずご自身のPCでコマンドを打ちながら進めてください。打った回数だけ、確実に上達します。</p>
+  <div class="badges">
+    <span class="badge">対象:未経験者〜実務レベル</span>
+    <span class="badge">全17章</span>
+    <span class="badge">ハンズオン形式</span>
+    <span class="badge">Windows 10 / 11 対応</span>
+  </div>
+</header>
+
+<div class="goal" style="margin-top:36px">
+<b>この教材の進め方:</b> 各章は「解説 → やってみよう(ハンズオン) → 練習問題」の順に構成されています。青いコンソール画面のコマンドは、実際にPowerShellへ入力するものです。<code>#</code> から始まる緑色の行はコメント(説明)なので入力不要です。練習問題の解答は「▶ 解答を見る」をクリックすると表示されます。
+</div>
+
+<!-- ================= 第1部 ================= -->
+<div class="part-head">第1部 — 基礎知識</div>
+
+<h2 class="chapter" id="ch1"><span class="ch-no">第1章</span>PowerShellとは</h2>
+<section class="chapter-body">
+<div class="goal"><b>この章のゴール:</b> PowerShellが「何をするための道具」なのかを理解し、実際にPowerShellを起動して最初のコマンドを実行できる。</div>
+
+<h3>1-1. PowerShellは「Windowsを文字で操作する道具」</h3>
+<p>普段、私たちはマウスでフォルダを開いたり、ファイルをコピーしたりしています。PowerShellは、これと同じ操作を<strong>文字(コマンド)を入力して行うための道具</strong>です。このような道具を「シェル(Shell)」と呼びます。</p>
+<p>「マウスでできるなら、それでいいのでは?」と思うかもしれません。しかし、たとえば「1,000個のファイルの名前を一括で変更する」「毎朝8時に決まったフォルダをバックアップする」といった作業は、マウスでは何時間もかかったり、そもそも不可能だったりします。PowerShellならこれらを<strong>数行のコマンドで、しかも自動的に</strong>実行できます。</p>
+
+<h3>1-2. コマンドプロンプトやbashとの違い</h3>
+<p>Windowsには昔から「コマンドプロンプト(cmd.exe)」という黒い画面のツールがあり、MacやLinuxには「bash」というシェルがあります。PowerShellとの一番大きな違いは、扱うものが<strong>「文字」か「オブジェクト」か</strong>という点です。</p>
+<table>
+<tr><th></th><th>コマンドプロンプト / bash</th><th>PowerShell</th></tr>
+<tr><td><strong>やり取りするもの</strong></td><td>文字列(ただのテキスト)</td><td>オブジェクト(構造を持ったデータ)</td></tr>
+<tr><td><strong>コマンドの名前</strong></td><td><code>dir</code>、<code>ls</code> など短い名前</td><td><code>Get-ChildItem</code> など「動詞-名詞」の形</td></tr>
+<tr><td><strong>結果の加工</strong></td><td>文字列を切り貼りして加工する</td><td>データの「項目名」を指定して取り出せる</td></tr>
+<tr><td><strong>得意なこと</strong></td><td>簡単な操作、昔からの互換性</td><td>Windowsの管理・自動化全般</td></tr>
+</table>
+
+<h3>1-3. 「オブジェクト指向シェル」とはどういうことか</h3>
+<p>少し難しい言葉ですが、とても重要な特徴なので例で説明します。</p>
+<p>たとえば「ファイルの一覧を表示する」とき、コマンドプロンプトが返すのは<strong>画面に表示された文字そのもの</strong>です。そこから「ファイルサイズだけ欲しい」と思ったら、文字の並びから該当部分を人間が切り出すしかありません。</p>
+<p>一方PowerShellが返すのは、<strong>「名前」「サイズ」「更新日時」といった項目(プロパティ)を持ったデータのかたまり(オブジェクト)</strong>です。だから「このファイル一覧から、サイズだけ取り出して」「更新日時が新しい順に並べ替えて」といった指示が、とても簡単に書けます。この仕組みは第8章「パイプライン」で実際に体験します。</p>
+<div class="tip">今は「PowerShellは表示された文字ではなく、中身のデータそのものを扱える」とだけ覚えておけば十分です。学習が進むと、この特徴のありがたみが実感できるようになります。</div>
+
+<h3>1-4. Windows PowerShell と PowerShell 7(Core)の違い</h3>
+<p>「PowerShell」には現在、大きく2つの系統があります。</p>
+<table>
+<tr><th></th><th>Windows PowerShell 5.1</th><th>PowerShell 7(旧称 Core)</th></tr>
+<tr><td><strong>入手方法</strong></td><td>Windowsに<strong>最初から入っている</strong></td><td>自分でインストールする</td></tr>
+<tr><td><strong>動くOS</strong></td><td>Windowsのみ</td><td>Windows / macOS / Linux</td></tr>
+<tr><td><strong>今後の開発</strong></td><td>機能追加は終了(バグ修正のみ)</td><td>現在も活発に開発中</td></tr>
+<tr><td><strong>起動コマンド</strong></td><td><code>powershell</code></td><td><code>pwsh</code></td></tr>
+</table>
+<p>この教材の内容は<strong>どちらでも動作します</strong>。まずは、インストール不要ですぐ始められる Windows PowerShell 5.1 で学習を始め、慣れてきたらPowerShell 7を導入するのがおすすめです(導入方法は第2章で説明します)。</p>
+
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 1 — PowerShellを起動して、最初のコマンドを打つ</div>
+<ol>
+<li><span class="kbd">Windowsキー</span> を押して、<strong>powershell</strong> と入力します。</li>
+<li>「Windows PowerShell」が表示されたら <span class="kbd">Enter</span> で起動します。青い(または黒い)画面が開けば成功です。</li>
+<li>画面に <code>PS C:\Users\あなたの名前&gt;</code> のような表示が出ています。これを<strong>プロンプト</strong>と呼び、「コマンドを入力してください」という合図です。</li>
+<li>次のコマンドを入力して <span class="kbd">Enter</span> を押してみましょう。</li>
+</ol>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\Users\you&gt;</span> Get-Date
+
+<span class="o">2026年7月8日 水曜日 10:30:15</span>
+
+<span class="p">PS C:\Users\you&gt;</span> $PSVersionTable.PSVersion
+
+<span class="o">Major  Minor  Build  Revision
+-----  -----  -----  --------
+5      1      26100  1234</span></pre>
+</div>
+<p><code>Get-Date</code> は現在の日時を表示するコマンド、<code>$PSVersionTable.PSVersion</code> は今使っているPowerShellのバージョンを表示するコマンドです。Majorが「5」ならWindows PowerShell 5.1、「7」ならPowerShell 7です。</p>
+</div>
+
+<div class="exercise">
+<div class="ex-label">📝 練習問題 1</div>
+<ol>
+<li>PowerShellを一度閉じて(<code>exit</code> と入力してEnter)、もう一度起動してみましょう。</li>
+<li><code>Get-Date</code> を実行し、表示された曜日を確認しましょう。</li>
+<li>コマンドプロンプト(cmdと入力して起動)でも <code>Get-Date</code> を打ってみて、何が起きるか観察してみましょう。</li>
+</ol>
+<details class="answer"><summary>解答・解説を見る</summary>
+<p>3番では「'Get-Date' は、内部コマンドまたは外部コマンド…として認識されていません。」というエラーになります。<code>Get-Date</code> はPowerShell専用のコマンドであり、コマンドプロンプトとPowerShellは<strong>別のツール</strong>だと体感できたはずです。確認できたらコマンドプロンプトは閉じて構いません。</p>
+</details>
+</div>
+</section>
+
+<h2 class="chapter" id="ch2"><span class="ch-no">第2章</span>環境構築</h2>
+<section class="chapter-body">
+<div class="goal"><b>この章のゴール:</b> 学習に適した環境(PowerShell 7 + VS Code)を整え、スクリプトを実行するための「実行ポリシー」を正しく設定できる。</div>
+
+<h3>2-1. まずは今のままでOK — 段階的に整えよう</h3>
+<p>第1章で確認したとおり、Windowsには最初からWindows PowerShell 5.1が入っています。<strong>第8章あたりまでは追加インストールなしで学習できます</strong>。ここでは、実務でも使われる推奨環境の整え方を説明しますので、余裕があれば今のうちに整えておきましょう。</p>
+
+<h3>2-2. PowerShell 7 のインストール</h3>
+<h4>Windowsの場合(いちばん簡単な方法)</h4>
+<p>Windows 10/11には <code>winget</code> というアプリのインストール用コマンドが用意されています。PowerShellで次の1行を実行するだけです。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># PowerShell 7 をインストールする</span>
+<span class="p">PS C:\Users\you&gt;</span> winget install --id Microsoft.PowerShell
+
+<span class="dim">見つかりました PowerShell [Microsoft.PowerShell]
+ダウンロード中...
+インストールが完了しました</span></pre>
+</div>
+<p>インストール後、スタートメニューに「PowerShell 7」が追加されます。以降はこちらを使っても、従来のWindows PowerShellを使っても構いません。</p>
+<h4>macOS / Linuxの場合</h4>
+<p>macOSは <code>brew install powershell/tap/powershell</code>、Ubuntuなどは公式手順に従ってパッケージマネージャーでインストールします。起動コマンドはいずれも <code>pwsh</code> です。</p>
+
+<h3>2-3. 編集環境:PowerShell ISE と VS Code</h3>
+<p>コマンドを1行ずつ打つだけならコンソールで十分ですが、第10章以降で「スクリプトファイル」を書くようになると、専用のエディタがあると格段に楽になります。</p>
+<table>
+<tr><th></th><th>PowerShell ISE</th><th>VS Code + PowerShell拡張(推奨)</th></tr>
+<tr><td><strong>入手</strong></td><td>Windowsに標準搭載</td><td>無料でインストール</td></tr>
+<tr><td><strong>対応バージョン</strong></td><td>Windows PowerShell 5.1のみ</td><td>5.1 / 7 の両方</td></tr>
+<tr><td><strong>今後</strong></td><td>開発終了(現状維持)</td><td>Microsoft公式が推奨</td></tr>
+</table>
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 2 — VS Codeを準備する</div>
+<ol>
+<li>PowerShellで <code>winget install --id Microsoft.VisualStudioCode</code> を実行します(公式サイトからのダウンロードでも構いません)。</li>
+<li>VS Codeを起動し、左側の四角が4つ並んだアイコン(拡張機能)をクリックします。</li>
+<li>検索欄に <strong>PowerShell</strong> と入力し、Microsoft製の「PowerShell」拡張機能を <strong>Install</strong> します。</li>
+<li>メニューの「Terminal → New Terminal」で、VS Codeの画面内にPowerShellが開くことを確認しましょう。</li>
+</ol>
+</div>
+
+<h3>2-4. 実行ポリシー(Execution Policy)— スクリプトを動かすための設定</h3>
+<p>PowerShellには、<strong>「スクリプトファイル(.ps1)を勝手に実行させない」という安全装置</strong>が組み込まれています。これを実行ポリシーと呼びます。初期状態のWindowsでは <code>Restricted</code>(すべてのスクリプトを禁止)になっていることが多く、そのままでは第10章で作るスクリプトが動きません。</p>
+<table>
+<tr><th>ポリシー名</th><th>意味</th></tr>
+<tr><td><code>Restricted</code></td><td>スクリプトの実行をすべて禁止(クライアント版Windowsの初期値)</td></tr>
+<tr><td><code>RemoteSigned</code></td><td>自分のPCで作ったスクリプトは実行可。インターネットから入手したものは署名が必要。<strong>(学習・実務の定番)</strong></td></tr>
+<tr><td><code>Unrestricted</code></td><td>ほぼすべて実行可(非推奨)</td></tr>
+</table>
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 3 — 実行ポリシーを確認して設定する</div>
+<ol>
+<li>現在の設定を確認します: <code>Get-ExecutionPolicy</code></li>
+<li><code>Restricted</code> と表示されたら、次のコマンドで「自分のユーザーだけ」設定を変更します(管理者権限は不要です)。</li>
+</ol>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\Users\you&gt;</span> Get-ExecutionPolicy
+<span class="o">Restricted</span>
+
+<span class="c"># 現在のユーザーに対してのみ RemoteSigned に変更</span>
+<span class="p">PS C:\Users\you&gt;</span> Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+<span class="dim">実行ポリシーの変更
+実行ポリシーは、信頼されていないスクリプトからの保護に役立ちます。…
+変更しますか? [Y] はい ...:</span> <span class="p">Y</span>
+
+<span class="p">PS C:\Users\you&gt;</span> Get-ExecutionPolicy
+<span class="o">RemoteSigned</span></pre>
+</div>
+</div>
+<div class="warn">実行ポリシーはウイルス対策ではなく「うっかり実行」を防ぐ仕組みです。<code>Unrestricted</code> への変更や、出所不明のスクリプトの実行は避けてください。会社のPCではグループポリシーで設定が固定されている場合があります。その場合は情報システム部門に確認しましょう。</div>
+
+<div class="exercise">
+<div class="ex-label">📝 練習問題 2</div>
+<ol>
+<li><code>Get-ExecutionPolicy -List</code> を実行して、スコープ(適用範囲)ごとの設定一覧を表示してみましょう。</li>
+<li>先ほど変更した <code>CurrentUser</code> の行が <code>RemoteSigned</code> になっていることを確認しましょう。</li>
+</ol>
+<details class="answer"><summary>解答・解説を見る</summary>
+<p><code>-List</code> を付けると、MachinePolicy / UserPolicy / Process / CurrentUser / LocalMachine の5つのスコープが一覧表示されます。上にあるものほど優先されます。<code>CurrentUser</code> が <code>RemoteSigned</code> になっていれば設定完了です。</p>
+</details>
+</div>
+</section>
+
+<!-- ================= 第2部 ================= -->
+<div class="part-head">第2部 — 基本文法</div>
+
+<h2 class="chapter" id="ch3"><span class="ch-no">第3章</span>コマンドの基本</h2>
+<section class="chapter-body">
+<div class="goal"><b>この章のゴール:</b> コンソールの基本操作(移動・タブ補完・履歴)を身につける。コマンドレットの命名規則を理解し、「知らないコマンドを自力で調べる」3つの道具(<code>Get-Help</code> / <code>Get-Command</code> / <code>Get-Member</code>)を使えるようになる。</div>
+
+<h3>3-1. コンソールの基本操作 — まずは「画面の使い方」から</h3>
+<p>コマンドの勉強に入る前に、コンソール(黒い/紺色の画面)そのものの操作方法を覚えましょう。ここを知っているかどうかで、この先の学習効率が大きく変わります。</p>
+
+<h4>① プロンプトと「今いる場所」</h4>
+<p>画面に表示されている <code>PS C:\Users\you&gt;</code> の部分を<strong>プロンプト</strong>と呼びます。これは「入力を待っていますよ」の合図で、同時に<strong>今どのフォルダにいるか(カレントディレクトリ)</strong>を表しています。エクスプローラーで「今開いているフォルダ」があるのと同じで、コンソールにも常に「今いる場所」があります。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 今いる場所を表示する(Get-Location = 場所を取得)</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-Location
+
+<span class="o">Path
+----
+C:\Users\you</span>
+
+<span class="c"># 別のフォルダへ移動する(Set-Location = 場所を設定。cd でもOK)</span>
+<span class="p">PS C:\Users\you&gt;</span> Set-Location C:\Windows
+<span class="p">PS C:\Windows&gt;</span> <span class="c"># ← プロンプトの表示が変わった=移動できた</span>
+
+<span class="c"># 1つ上のフォルダへ戻る(.. は「1つ上」の意味)</span>
+<span class="p">PS C:\Windows&gt;</span> cd ..
+<span class="p">PS C:\&gt;</span>
+
+<span class="c"># 自分のユーザーフォルダへ一発で戻る(~ は「ホーム」の意味)</span>
+<span class="p">PS C:\&gt;</span> cd ~
+<span class="p">PS C:\Users\you&gt;</span></pre>
+</div>
+
+<h4>② フォルダの中身を見る</h4>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 今いるフォルダの中身を一覧表示(dir や ls でもOK)</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-ChildItem
+
+<span class="o">    Directory: C:\Users\you
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-r--          2026/07/01     9:00                Desktop
+d-r--          2026/07/01     9:00                Documents
+d-r--          2026/07/01     9:00                Downloads</span></pre>
+</div>
+<div class="note"><code>Mode</code> の先頭が <code>d</code> のものはフォルダ(directory)、そうでないものはファイルです。「移動して(<code>cd</code>)→中身を見る(<code>dir</code>)」の繰り返しが、コンソールでの基本的な歩き方です。</div>
+
+<h4>③ タブ補完 — 最強の入力支援</h4>
+<p>コマンドやフォルダ名を<strong>途中まで打って <kbd>Tab</kbd> キー</strong>を押すと、残りを自動で補完してくれます。<strong>これは絶対に覚えてください。</strong>長い名前を全部手打ちする必要はありませんし、打ち間違い(タイプミス)も防げます。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 「Get-Chi」まで打って Tab キーを押すと…</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-Chi<span class="c">[Tab]</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-ChildItem   <span class="c"># ← 残りが自動入力される!</span>
+
+<span class="c"># フォルダ名も補完できる。「cd Doc」+ Tab で…</span>
+<span class="p">PS C:\Users\you&gt;</span> cd Doc<span class="c">[Tab]</span>
+<span class="p">PS C:\Users\you&gt;</span> cd .\Documents\</pre>
+</div>
+<div class="point">候補が複数あるときは、<kbd>Tab</kbd> を押すたびに次の候補へ切り替わります(<kbd>Shift</kbd>+<kbd>Tab</kbd> で逆順)。「2〜3文字打ったら Tab」を口癖ならぬ<strong>指癖</strong>にしましょう。</div>
+
+<h4>④ コマンド履歴 — 同じコマンドは二度打たない</h4>
+<p><kbd>↑</kbd> キーを押すと、<strong>さっき実行したコマンドがもう一度呼び出せます</strong>。さらに <kbd>↑</kbd> を押せばもっと前のコマンドへ遡れます(<kbd>↓</kbd> で戻る)。呼び出したコマンドは矢印キーで編集してから実行することもできます。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># このセッションで実行したコマンドの一覧を表示</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-History
+
+<span class="o">  Id     CommandLine
+  --     -----------
+   1     Get-Location
+   2     Set-Location C:\Windows
+   3     Get-ChildItem</span></pre>
+</div>
+<div class="note">長い履歴から探したいときは <kbd>Ctrl</kbd>+<kbd>R</kbd> を押してキーワードを入力すると、過去のコマンドを検索できます(逆方向インクリメンタル検索)。</div>
+
+<h4>⑤ その他の必修キー操作</h4>
+<table>
+<tr><th>操作</th><th>キー / コマンド</th><th>説明</th></tr>
+<tr><td>実行を中断する</td><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>コマンドが終わらない・間違えたときの緊急停止。まず最初に覚える「逃げ道」です</td></tr>
+<tr><td>画面をきれいにする</td><td><code>Clear-Host</code>(<code>cls</code>)</td><td>表示を消して画面をリセット。履歴やデータは消えません</td></tr>
+<tr><td>入力行を消す</td><td><kbd>Esc</kbd></td><td>打ちかけの1行をまとめて消去</td></tr>
+<tr><td>コピー / 貼り付け</td><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd></td><td>範囲選択中の<kbd>Ctrl</kbd>+<kbd>C</kbd>はコピーとして働きます。右クリック貼り付けも可</td></tr>
+<tr><td>コンソールを終了する</td><td><code>exit</code></td><td>ウィンドウを閉じる。×ボタンでも同じです</td></tr>
+</table>
+<div class="warn">ネットで拾ったコマンドを貼り付けて実行するのは、<strong>意味を理解できるようになるまで</strong>は控えましょう。この教材のコマンドは安全ですが、実務では「読めないコマンドは実行しない」が鉄則です。</div>
+
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 4 — コンソール操作と学習用フォルダ作り</div>
+<p>この教材全体で使う練習用フォルダ <code>C:\PSLesson</code> を、基本操作の練習を兼ねて作ります。</p>
+<ol>
+<li><code>cd ~</code> でホームフォルダに移動し、<code>Get-Location</code> で場所を確認しましょう。</li>
+<li><code>cd C:\</code> でCドライブ直下へ移動し、<code>dir</code> で中身を見てみましょう。</li>
+<li><code>New-Item -ItemType Directory -Path C:\PSLesson</code> で学習用フォルダを作りましょう(<code>New-I</code> まで打って <kbd>Tab</kbd> 補完を使うこと!)。</li>
+<li><code>cd C:\PSLesson</code> で作ったフォルダへ移動しましょう(<code>PSL</code> + <kbd>Tab</kbd> で補完)。</li>
+<li><kbd>↑</kbd> キーで少し前の <code>Get-Location</code> を呼び出して再実行し、今いる場所を確認しましょう。</li>
+<li>最後に <code>cls</code> で画面をきれいにしましょう。</li>
+</ol>
+</div>
+
+<h3>3-2. コマンドレットの命名規則 —「動詞-名詞」</h3>
+<p>PowerShellのコマンドは正式には<strong>コマンドレット(Cmdlet)</strong>と呼ばれ、すべて<strong>「動詞-名詞」</strong>という形で名付けられています。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 動詞  -  名詞     意味</span>
+<span class="c"># ----     ------   -------------------------</span>
+<span class="o">Get</span>-<span class="o">Date</span>          <span class="dim"># 日付を「取得する」</span>
+<span class="o">Get</span>-<span class="o">Process</span>       <span class="dim"># プロセスを「取得する」</span>
+<span class="o">Stop</span>-<span class="o">Process</span>      <span class="dim"># プロセスを「停止する」</span>
+<span class="o">New</span>-<span class="o">Item</span>          <span class="dim"># 項目(ファイル等)を「新規作成する」</span>
+<span class="o">Remove</span>-<span class="o">Item</span>       <span class="dim"># 項目を「削除する」</span></pre>
+</div>
+<p>この規則のおかげで、<strong>知らないコマンドでも名前から意味が推測でき、逆に「やりたいこと」からコマンド名を予想できます</strong>。よく使う動詞は次のとおりです。</p>
+<table>
+<tr><th>動詞</th><th>意味</th><th>例</th></tr>
+<tr><td><code>Get</code></td><td>取得する・調べる</td><td><code>Get-Service</code></td></tr>
+<tr><td><code>Set</code></td><td>設定する・変更する</td><td><code>Set-Location</code></td></tr>
+<tr><td><code>New</code></td><td>新しく作る</td><td><code>New-Item</code></td></tr>
+<tr><td><code>Remove</code></td><td>削除する</td><td><code>Remove-Item</code></td></tr>
+<tr><td><code>Start</code> / <code>Stop</code></td><td>開始する / 停止する</td><td><code>Start-Service</code></td></tr>
+<tr><td><code>Import</code> / <code>Export</code></td><td>読み込む / 書き出す</td><td><code>Export-Csv</code></td></tr>
+</table>
+
+<h3>3-3. パラメータ — コマンドへの追加指示</h3>
+<p>コマンドレットには <code>-パラメータ名 値</code> の形で細かい指示を渡せます。たとえば「日付を取得する。ただし表示形式はこれで」という具合です。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># -Format パラメータで表示形式を指定</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-Date -Format "yyyy/MM/dd"
+<span class="o">2026/07/08</span>
+
+<span class="c"># パラメータは複数指定できる(Tabキーで名前を補完できます)</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-ChildItem -Path C:\Windows -Filter *.exe</pre>
+</div>
+<div class="tip">パラメータ名の途中まで打って <span class="kbd">Tab</span> を押すと、残りが自動補完されます。<span class="kbd">Tab</span> を連打すると候補が順番に切り替わります。PowerShell上達の最重要テクニックなので、今日から必ず使ってください。</div>
+
+<h3>3-4. 三種の神器①:Get-Help — コマンドの説明書を読む</h3>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># Get-Date の説明書を表示(-Examples で使用例だけ表示)</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-Help Get-Date
+<span class="p">PS C:\Users\you&gt;</span> Get-Help Get-Date -Examples</pre>
+</div>
+<p>初回は「ヘルプが見つからない」と表示されることがあります。その場合は管理者権限のPowerShellで <code>Update-Help</code> を一度実行すると、最新のヘルプがダウンロードされます(-Onlineパラメータを付ければWebブラウザで公式ドキュメントを開くこともできます)。</p>
+
+<h3>3-5. 三種の神器②:Get-Command — コマンドを探す</h3>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 名前に "Service" を含むコマンドを探す</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-Command *Service*
+
+<span class="o">CommandType     Name                      Version    Source
+-----------     ----                      -------    ------
+Cmdlet          Get-Service               3.1.0.0    Microsoft.PowerShell.Management
+Cmdlet          New-Service               3.1.0.0    Microsoft.PowerShell.Management
+Cmdlet          Restart-Service           3.1.0.0    Microsoft.PowerShell.Management
+Cmdlet          Start-Service             3.1.0.0    Microsoft.PowerShell.Management
+Cmdlet          Stop-Service              3.1.0.0    Microsoft.PowerShell.Management</span></pre>
+</div>
+<p><code>*</code> は「任意の文字列」を意味するワイルドカードです。「サービス関係のコマンドは何があるだろう?」というときに、このように検索できます。</p>
+
+<h3>3-6. 三種の神器③:Get-Member — データの中身(プロパティ)を調べる</h3>
+<p>第1章で「PowerShellはオブジェクトを扱う」と説明しました。<code>Get-Member</code> は、<strong>そのオブジェクトがどんな項目(プロパティ)や操作(メソッド)を持っているか</strong>を一覧表示します。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># Get-Date の結果(DateTimeオブジェクト)の中身を調べる</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-Date | Get-Member
+
+<span class="o">   TypeName: System.DateTime
+
+Name        MemberType   Definition
+----        ----------   ----------
+AddDays     Method       datetime AddDays(double value)
+...
+DayOfWeek   Property     System.DayOfWeek DayOfWeek {get;}
+Year        Property     int Year {get;}</span>
+
+<span class="c"># プロパティは「.名前」で取り出せる</span>
+<span class="p">PS C:\Users\you&gt;</span> (Get-Date).DayOfWeek
+<span class="o">Wednesday</span></pre>
+</div>
+<div class="note"><code>|</code>(パイプ)記号は「左の結果を右のコマンドに渡す」という意味です。詳しくは第8章で学びますが、<code>〇〇 | Get-Member</code> という形は今後何度も使うので、指癖にしてしまいましょう。</div>
+
+<h3>3-7. エイリアス — コマンドの「あだ名」</h3>
+<p>よく使うコマンドレットには短い別名(エイリアス)が用意されています。<code>dir</code> や <code>ls</code> と打つと実は <code>Get-ChildItem</code> が動いています。</p>
+<table>
+<tr><th>エイリアス</th><th>正式なコマンドレット</th><th>由来</th></tr>
+<tr><td><code>dir</code> / <code>ls</code> / <code>gci</code></td><td><code>Get-ChildItem</code></td><td>cmd / bash の同名コマンド</td></tr>
+<tr><td><code>cd</code></td><td><code>Set-Location</code></td><td>change directory</td></tr>
+<tr><td><code>cls</code> / <code>clear</code></td><td><code>Clear-Host</code></td><td>画面消去</td></tr>
+<tr><td><code>echo</code></td><td><code>Write-Output</code></td><td>表示</td></tr>
+</table>
+<div class="warn">対話作業ではエイリアスは便利ですが、<strong>スクリプトファイルには正式名を書く</strong>のがマナーです。誰が読んでも意味がわかり、環境による差異も避けられるためです。</div>
+
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 5 — 三種の神器で「自力調査」を体験する</div>
+<ol>
+<li><code>Get-Command *Date*</code> で、日付に関係するコマンドを探してみましょう。</li>
+<li><code>Get-Help Get-Date -Examples</code> で使用例を読んでみましょう。</li>
+<li><code>Get-Date | Get-Member -MemberType Property</code> で、日付オブジェクトのプロパティだけを一覧表示してみましょう。</li>
+<li><code>(Get-Date).Year</code> で「年」だけを取り出してみましょう。</li>
+<li><code>Get-Alias dir</code> で、<code>dir</code> の正体を確認してみましょう。</li>
+</ol>
+</div>
+
+<div class="exercise">
+<div class="ex-label">📝 練習問題 3</div>
+<ol>
+<li>「コンピュータ名を取得する」コマンドを、<code>Get-Command</code> を使って自力で探してください(ヒント:英語でコンピュータ名は "ComputerInfo")。</li>
+<li><code>Get-Date</code> の結果から「今日が今年の何日目か」を取り出してください(ヒント:<code>Get-Member</code> でそれらしいプロパティを探す。DayOf... で始まります)。</li>
+</ol>
+<details class="answer"><summary>解答・解説を見る</summary>
+<p>1. <code>Get-Command *ComputerInfo*</code> で <code>Get-ComputerInfo</code> が見つかります。実行すると少し時間がかかりますが、OSやメモリの情報が一覧表示されます。</p>
+<p>2. <code>(Get-Date).DayOfYear</code> が答えです。<code>Get-Date | Get-Member</code> の一覧に <code>DayOfYear</code> というプロパティがあることから見つけられます。「調べて→試す」この流れがPowerShell学習の基本形です。</p>
+</details>
+</div>
+</section>
+
+<h2 class="chapter" id="ch4"><span class="ch-no">第4章</span>変数とデータ型</h2>
+<section class="chapter-body">
+<div class="goal"><b>この章のゴール:</b> 変数にデータを保存して再利用できる。配列とハッシュテーブルの使い分けを理解し、型変換の落とし穴を回避できる。</div>
+
+<h3>4-1. 変数 — データに名前を付けて保存する箱</h3>
+<p>変数とは、<strong>データを一時的に入れておく「名前付きの箱」</strong>です。PowerShellでは <code>$</code> から始まる名前を付け、<code>=</code> で値を入れます。事前の宣言は不要です。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 変数に値を入れる(代入)</span>
+<span class="p">PS C:\Users\you&gt;</span> $name = "田中"
+<span class="p">PS C:\Users\you&gt;</span> $age = 30
+
+<span class="c"># 変数名だけ打つと中身が表示される</span>
+<span class="p">PS C:\Users\you&gt;</span> $name
+<span class="o">田中</span>
+
+<span class="c"># ダブルクォートの文字列の中では変数が展開される</span>
+<span class="p">PS C:\Users\you&gt;</span> "私は$($name)さん、$($age)歳です"
+<span class="o">私は田中さん、30歳です</span>
+
+<span class="c"># シングルクォートでは展開されない(そのまま表示)</span>
+<span class="p">PS C:\Users\you&gt;</span> '私は$name です'
+<span class="o">私は$name です</span></pre>
+</div>
+<div class="tip">文字列に変数を埋め込むときは <code>"$($変数名)"</code> の形(サブ式)を使うと、変数名の区切りが明確になり事故を防げます。<strong>「展開したいならダブルクォート、そのまま使いたいならシングルクォート」</strong>と覚えましょう。</div>
+
+<h3>4-2. データ型 — 「30」と「"30"」は別物</h3>
+<p>データには種類(型)があります。PowerShellは型を自動判別してくれますが、型の存在を知らないと後で必ずつまずきます。</p>
+<table>
+<tr><th>型</th><th>意味</th><th>例</th></tr>
+<tr><td><code>[string]</code></td><td>文字列</td><td><code>"こんにちは"</code></td></tr>
+<tr><td><code>[int]</code></td><td>整数</td><td><code>42</code></td></tr>
+<tr><td><code>[double]</code></td><td>小数</td><td><code>3.14</code></td></tr>
+<tr><td><code>[bool]</code></td><td>真偽値</td><td><code>$true</code> / <code>$false</code></td></tr>
+<tr><td><code>[datetime]</code></td><td>日時</td><td><code>Get-Date</code> の結果</td></tr>
+<tr><td><code>[array]</code></td><td>配列</td><td><code>@(1, 2, 3)</code></td></tr>
+<tr><td><code>[hashtable]</code></td><td>ハッシュテーブル</td><td><code>@{名前="値"}</code></td></tr>
+</table>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># .GetType() で型を確認できる</span>
+<span class="p">PS C:\Users\you&gt;</span> $age = 30
+<span class="p">PS C:\Users\you&gt;</span> $age.GetType().Name
+<span class="o">Int32</span>
+
+<span class="p">PS C:\Users\you&gt;</span> $text = "30"
+<span class="p">PS C:\Users\you&gt;</span> $text.GetType().Name
+<span class="o">String</span></pre>
+</div>
+
+<h3>4-3. 型変換 — 「足し算」か「くっつけるか」問題</h3>
+<p>PowerShellは <code>+</code> の<strong>左側の型に合わせて</strong>右側を自動変換します。これが有名な落とし穴を生みます。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 左が数値 → 右の文字列 "5" も数値に変換されて足し算</span>
+<span class="p">PS C:\Users\you&gt;</span> 10 + "5"
+<span class="o">15</span>
+
+<span class="c"># 左が文字列 → 右の数値 5 も文字列に変換されて連結!</span>
+<span class="p">PS C:\Users\you&gt;</span> "10" + 5
+<span class="o">105</span>
+
+<span class="c"># [int] を付けて明示的に変換(キャスト)すれば安全</span>
+<span class="p">PS C:\Users\you&gt;</span> [int]"10" + 5
+<span class="o">15</span>
+
+<span class="c"># 変数の型を固定することもできる(以後、文字列は入れられない)</span>
+<span class="p">PS C:\Users\you&gt;</span> [int]$count = 10</pre>
+</div>
+
+<h3>4-4. 配列 — 複数のデータを順番に並べた箱</h3>
+<p>配列は「値をカンマで並べたもの」です。それぞれの値には<strong>0から始まる番号(インデックス)</strong>でアクセスします。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\Users\you&gt;</span> $fruits = @("りんご", "みかん", "バナナ")
+
+<span class="c"># 番号は 0 から始まる点に注意!</span>
+<span class="p">PS C:\Users\you&gt;</span> $fruits[0]
+<span class="o">りんご</span>
+
+<span class="c"># [-1] は「後ろから1番目」</span>
+<span class="p">PS C:\Users\you&gt;</span> $fruits[-1]
+<span class="o">バナナ</span>
+
+<span class="c"># 要素数は .Count で確認</span>
+<span class="p">PS C:\Users\you&gt;</span> $fruits.Count
+<span class="o">3</span>
+
+<span class="c"># += で要素を追加できる</span>
+<span class="p">PS C:\Users\you&gt;</span> $fruits += "ぶどう"
+<span class="p">PS C:\Users\you&gt;</span> $fruits.Count
+<span class="o">4</span></pre>
+</div>
+
+<h3>4-5. ハッシュテーブル — 「名前」で引ける箱</h3>
+<p>配列が「番号で引く箱」なら、ハッシュテーブルは<strong>「名前(キー)で引く箱」</strong>です。<code>@{ }</code> で作ります。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\Users\you&gt;</span> $user = @{
+&gt;&gt;   Name = "田中"
+&gt;&gt;   Age  = 30
+&gt;&gt;   Dept = "営業部"
+&gt;&gt; }
+
+<span class="c"># キー名で値を取り出す(2通りの書き方)</span>
+<span class="p">PS C:\Users\you&gt;</span> $user["Name"]
+<span class="o">田中</span>
+<span class="p">PS C:\Users\you&gt;</span> $user.Dept
+<span class="o">営業部</span>
+
+<span class="c"># 後から追加・変更もできる</span>
+<span class="p">PS C:\Users\you&gt;</span> $user.Age = 31
+<span class="p">PS C:\Users\you&gt;</span> $user["Email"] = "tanaka@example.com"</pre>
+</div>
+<div class="tip"><strong>使い分けの目安:</strong> 「同じ種類のものがたくさん」なら配列、「1つのものに関する複数の属性」ならハッシュテーブル。両者を組み合わせて「ハッシュテーブルの配列」を作ると、簡易的な表データとして扱えます。</div>
+
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 6 — 自己紹介データを作る</div>
+<ol>
+<li>変数 <code>$me</code> に、ご自身の Name / Hobby / Years(何か続けている年数)を持つハッシュテーブルを作成してください。</li>
+<li><code>"私は$($me.Name)です。$($me.Hobby)を$($me.Years)年続けています"</code> を実行して、文章として表示してみましょう。</li>
+<li>配列 <code>$skills = @("Word", "Excel")</code> を作り、<code>+=</code> で "PowerShell" を追加し、<code>$skills.Count</code> と <code>$skills[-1]</code> を確認しましょう。</li>
+</ol>
+</div>
+
+<div class="exercise">
+<div class="ex-label">📝 練習問題 4</div>
+<ol>
+<li><code>"100" + "200"</code> の結果を予想してから実行してください。数値の300にするにはどう書き直せばよいでしょうか。</li>
+<li>配列 <code>$nums = @(10, 20, 30, 40, 50)</code> から「30」を取り出すコードを書いてください。</li>
+<li><code>$pc = @{Model="ThinkPad"; Memory=16}</code> を1行で作り、Memoryを32に変更してください。</li>
+</ol>
+<details class="answer"><summary>解答・解説を見る</summary>
+<p>1. 結果は文字列の <code>100200</code>。数値として足すには <code>[int]"100" + [int]"200"</code> と明示的に変換します。</p>
+<p>2. <code>$nums[2]</code>。インデックスは0始まりなので、3番目の要素は「2」で取り出します。</p>
+<p>3. 1行で書くときはセミコロン <code>;</code> で区切ります。変更は <code>$pc.Memory = 32</code> または <code>$pc["Memory"] = 32</code>。</p>
+</details>
+</div>
+</section>
+
+<h2 class="chapter" id="ch5"><span class="ch-no">第5章</span>演算子</h2>
+<section class="chapter-body">
+<div class="goal"><b>この章のゴール:</b> PowerShell独特の比較演算子(<code>-eq</code>など)に慣れ、論理演算子・文字列演算子を組み合わせた条件式が書ける。</div>
+
+<h3>5-1. 比較演算子 — 記号ではなく「-英字」で書く</h3>
+<p>多くのプログラミング言語では「等しい」を <code>==</code> と書きますが、PowerShellでは <code>&gt;</code> がリダイレクト(第11章)に使われている都合上、<strong>比較はすべて <code>-英字</code> 形式</strong>です。ここはPowerShellの最初の関門なので、表ごと覚えてしまいましょう。</p>
+<table>
+<tr><th>演算子</th><th>意味(英語の由来)</th><th>例(結果)</th></tr>
+<tr><td><code>-eq</code></td><td>等しい(equal)</td><td><code>5 -eq 5</code> → True</td></tr>
+<tr><td><code>-ne</code></td><td>等しくない(not equal)</td><td><code>5 -ne 3</code> → True</td></tr>
+<tr><td><code>-gt</code></td><td>より大きい(greater than)</td><td><code>5 -gt 3</code> → True</td></tr>
+<tr><td><code>-ge</code></td><td>以上(greater or equal)</td><td><code>5 -ge 5</code> → True</td></tr>
+<tr><td><code>-lt</code></td><td>より小さい(less than)</td><td><code>3 -lt 5</code> → True</td></tr>
+<tr><td><code>-le</code></td><td>以下(less or equal)</td><td><code>5 -le 5</code> → True</td></tr>
+</table>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\Users\you&gt;</span> 10 -gt 5
+<span class="o">True</span>
+
+<span class="c"># 文字列の比較は大文字小文字を区別しない(のが既定)</span>
+<span class="p">PS C:\Users\you&gt;</span> "ABC" -eq "abc"
+<span class="o">True</span>
+
+<span class="c"># 区別したいときは c を付けて -ceq(case-sensitive)</span>
+<span class="p">PS C:\Users\you&gt;</span> "ABC" -ceq "abc"
+<span class="o">False</span></pre>
+</div>
+
+<h3>5-2. 論理演算子 — 条件の組み合わせ</h3>
+<table>
+<tr><th>演算子</th><th>意味</th><th>結果がTrueになる条件</th></tr>
+<tr><td><code>-and</code></td><td>かつ</td><td>両方がTrue</td></tr>
+<tr><td><code>-or</code></td><td>または</td><td>どちらか一方でもTrue</td></tr>
+<tr><td><code>-not</code>(または <code>!</code>)</td><td>〜ではない</td><td>元がFalse</td></tr>
+</table>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\Users\you&gt;</span> $age = 25
+<span class="c"># 「20歳以上 かつ 30歳未満」か?</span>
+<span class="p">PS C:\Users\you&gt;</span> ($age -ge 20) -and ($age -lt 30)
+<span class="o">True</span>
+
+<span class="p">PS C:\Users\you&gt;</span> -not ($age -eq 25)
+<span class="o">False</span></pre>
+</div>
+<div class="tip">条件をカッコ <code>( )</code> で囲むと、優先順位が明確になり読みやすくなります。慣れないうちは積極的に付けましょう。</div>
+
+<h3>5-3. 文字列を扱う演算子</h3>
+<table>
+<tr><th>演算子</th><th>意味</th><th>例</th></tr>
+<tr><td><code>-like</code></td><td>ワイルドカード(<code>*</code> <code>?</code>)で一致</td><td><code>"report.xlsx" -like "*.xlsx"</code> → True</td></tr>
+<tr><td><code>-match</code></td><td>正規表現で一致</td><td><code>"TEL:03-1234" -match "\d{2}-\d{4}"</code> → True</td></tr>
+<tr><td><code>-replace</code></td><td>正規表現で置換</td><td><code>"2026/07/08" -replace "/", "-"</code> → 2026-07-08</td></tr>
+<tr><td><code>-split</code></td><td>分割して配列にする</td><td><code>"a,b,c" -split ","</code> → a b c</td></tr>
+<tr><td><code>-join</code></td><td>配列を連結して文字列にする</td><td><code>@("a","b") -join "/"</code> → a/b</td></tr>
+<tr><td><code>-contains</code></td><td>配列が要素を含むか</td><td><code>@(1,2,3) -contains 2</code> → True</td></tr>
+</table>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># ファイル名の判定によく使う -like</span>
+<span class="p">PS C:\Users\you&gt;</span> "月次報告_2026.xlsx" -like "*報告*"
+<span class="o">True</span>
+
+<span class="c"># 日付の区切り文字を置換</span>
+<span class="p">PS C:\Users\you&gt;</span> "2026/07/08" -replace "/", ""
+<span class="o">20260708</span>
+
+<span class="c"># CSVの1行を分割してみる</span>
+<span class="p">PS C:\Users\you&gt;</span> "田中,営業部,30" -split ","
+<span class="o">田中
+営業部
+30</span></pre>
+</div>
+
+<h3>5-4. 算術演算子</h3>
+<p>四則演算は一般的な記号どおりです:<code>+</code>(加算)、<code>-</code>(減算)、<code>*</code>(乗算)、<code>/</code>(除算)、<code>%</code>(剰余=割り算の余り)。<code>%</code> は「偶数か奇数か」の判定(<code>$n % 2 -eq 0</code>)などでよく使います。</p>
+
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 7 — 演算子を打って結果を予想する</div>
+<ol>
+<li><code>"PowerShell" -like "Power*"</code> — 結果を予想してから実行。</li>
+<li><code>"2026-07-08" -split "-"</code> — 何個の要素に分かれるでしょうか。</li>
+<li><code>@("月","火","水") -join "・"</code> — どんな文字列になるでしょうか。</li>
+<li><code>(10 % 3)</code> — 10を3で割った余りは?</li>
+<li><code>("admin" -eq "ADMIN") -and (5 -gt 3)</code> — TrueかFalseか。</li>
+</ol>
+<details class="answer"><summary>結果と解説を見る</summary>
+<p>1. True(Powerで始まる) 2. 3要素(2026 / 07 / 08) 3. <code>月・火・水</code> 4. 1 5. True(既定では大文字小文字を区別しないため左側もTrue)。予想と違ったものこそ学びのチャンスです。なぜそうなるかを本文の表で確認しましょう。</p>
+</details>
+</div>
+
+<div class="exercise">
+<div class="ex-label">📝 練習問題 5</div>
+<ol>
+<li>変数 <code>$file = "backup_2026.zip"</code> が「zipファイルかどうか」を判定する式を書いてください。</li>
+<li><code>$score = 75</code> が「60以上 かつ 80未満」かを判定する式を書いてください。</li>
+<li><code>"apple,banana,grape"</code> を <code>-split</code> で分割し、<code>-join</code> で <code>apple / banana / grape</code> に組み直してください。</li>
+</ol>
+<details class="answer"><summary>解答・解説を見る</summary>
+<p>1. <code>$file -like "*.zip"</code>(拡張子の判定は -like が定番です)</p>
+<p>2. <code>($score -ge 60) -and ($score -lt 80)</code></p>
+<p>3. <code>("apple,banana,grape" -split ",") -join " / "</code>。分割→加工→再結合はテキスト処理の黄金パターンです。</p>
+</details>
+</div>
+</section>
+
+<!-- ================= 第3部 ================= -->
+<div class="part-head">第3部 — 制御構造</div>
+
+<h2 class="chapter" id="ch6"><span class="ch-no">第6章</span>条件分岐</h2>
+<section class="chapter-body">
+<div class="goal"><b>この章のゴール:</b> <code>if / elseif / else</code> と <code>switch</code> を使い、条件によって処理を切り替えるコードが書ける。</div>
+
+<h3>6-1. if文 — 「もし〜なら」</h3>
+<p>いよいよ「プログラミングらしい」内容に入ります。<code>if</code> は<strong>条件がTrueのときだけ、波カッコ <code>{ }</code> の中を実行する</strong>命令です。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 基本の形: if (条件) { 実行する処理 }</span>
+<span class="p">PS C:\Users\you&gt;</span> $stock = 3
+<span class="p">PS C:\Users\you&gt;</span> if ($stock -lt 5) {
+&gt;&gt;   Write-Output "在庫が少なくなっています(残り$($stock)個)"
+&gt;&gt; }
+<span class="o">在庫が少なくなっています(残り3個)</span></pre>
+</div>
+<div class="note">複数行の入力中、プロンプトが <code>&gt;&gt;</code> に変わります。これは「まだ続きがありますね」というPowerShellからの合図です。閉じカッコ <code>}</code> を入力してEnterを押すと、まとめて実行されます。</div>
+
+<h3>6-2. else と elseif — 「そうでなければ」</h3>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 点数によって評価を変える(上から順に判定される)</span>
+<span class="p">PS C:\Users\you&gt;</span> $score = 75
+<span class="p">PS C:\Users\you&gt;</span> if ($score -ge 80) {
+&gt;&gt;   "評価: A"
+&gt;&gt; } elseif ($score -ge 60) {
+&gt;&gt;   "評価: B"
+&gt;&gt; } else {
+&gt;&gt;   "評価: C(再テスト)"
+&gt;&gt; }
+<span class="o">評価: B</span></pre>
+</div>
+<p>判定は<strong>上から順に</strong>行われ、最初にTrueになったブロックだけが実行されます。<code>$score = 75</code> は「80以上」ではないので次へ進み、「60以上」でTrueとなり「評価: B」が表示されました。</p>
+<div class="tip">条件は「厳しい(狭い)ものから順に」書くのが定石です。もし「60以上」を先に書くと、90点でも「評価: B」になってしまいます。</div>
+
+<h3>6-3. 実務的なifの例 — ファイルの存在チェック</h3>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># Test-Path はファイル/フォルダが存在すれば True を返す</span>
+<span class="p">PS C:\Users\you&gt;</span> if (Test-Path "C:\Windows") {
+&gt;&gt;   "フォルダが存在します"
+&gt;&gt; } else {
+&gt;&gt;   "フォルダが見つかりません"
+&gt;&gt; }
+<span class="o">フォルダが存在します</span></pre>
+</div>
+<p>「処理の前に存在確認する」パターンは実務スクリプトの必須技です。第11章・第17章でも繰り返し登場します。</p>
+
+<h3>6-4. switch文 — 多数の分岐をすっきり書く</h3>
+<p>「値がAならこれ、Bならこれ、Cなら…」と分岐が多いとき、<code>elseif</code> を連ねるより <code>switch</code> のほうが読みやすくなります。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\Users\you&gt;</span> $signal = "yellow"
+<span class="p">PS C:\Users\you&gt;</span> switch ($signal) {
+&gt;&gt;   "red"    { "止まれ" }
+&gt;&gt;   "yellow" { "注意" }
+&gt;&gt;   "green"  { "進め" }
+&gt;&gt;   default  { "不明な信号です" }
+&gt;&gt; }
+<span class="o">注意</span></pre>
+</div>
+<p><code>default</code> は「どれにも当てはまらなかった場合」の受け皿です。また、<code>switch -Wildcard</code> とするとワイルドカード比較(<code>"*.txt" { ... }</code> のような分岐)もできます。</p>
+
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 8 — 時間帯であいさつを変える</div>
+<ol>
+<li>現在の「時」を取得します: <code>$hour = (Get-Date).Hour</code></li>
+<li>次のルールで表示を切り替えるif文を書いてください。<br>5〜10時:「おはようございます」/ 11〜17時:「こんにちは」/ それ以外:「こんばんは」</li>
+<li>実行して、今の時間帯に合ったあいさつが出れば成功です。</li>
+</ol>
+<details class="answer"><summary>解答例を見る</summary>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre>$hour = (Get-Date).Hour
+if (($hour -ge 5) -and ($hour -le 10)) {
+    "おはようございます"
+} elseif (($hour -ge 11) -and ($hour -le 17)) {
+    "こんにちは"
+} else {
+    "こんばんは"
+}</pre>
+</div>
+<p>範囲の条件は <code>-and</code> で組み立てます。<code>$hour</code> の値を手で書き換えて(例: <code>$hour = 8</code>)、3パターンすべて試すところまでやると理解が深まります。</p>
+</details>
+</div>
+
+<div class="exercise">
+<div class="ex-label">📝 練習問題 6</div>
+<ol>
+<li>変数 <code>$size = 1200</code>(単位: MB)が1000以上なら「大容量ファイル」、それ以外なら「通常ファイル」と表示するif文を書いてください。</li>
+<li><code>$ext = ".csv"</code> に対して、<code>.txt</code>→「テキスト」、<code>.csv</code>→「表データ」、<code>.log</code>→「ログ」、その他→「不明」と表示するswitch文を書いてください。</li>
+</ol>
+<details class="answer"><summary>解答例を見る</summary>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 1.</span>
+if ($size -ge 1000) { "大容量ファイル" } else { "通常ファイル" }
+
+<span class="c"># 2.</span>
+switch ($ext) {
+    ".txt" { "テキスト" }
+    ".csv" { "表データ" }
+    ".log" { "ログ" }
+    default { "不明" }
+}</pre>
+</div>
+</details>
+</div>
+</section>
+
+<h2 class="chapter" id="ch7"><span class="ch-no">第7章</span>ループ処理</h2>
+<section class="chapter-body">
+<div class="goal"><b>この章のゴール:</b> 4種類のループ(<code>foreach</code> / <code>for</code> / <code>while</code> / <code>do-while</code>)と、パイプライン用の <code>ForEach-Object</code> を使い分けられる。</div>
+
+<h3>7-1. なぜループが重要か</h3>
+<p>ループ(繰り返し)は<strong>自動化の心臓部</strong>です。「100個のファイルすべてに同じ処理をする」は、人間なら100回の単純作業ですが、コンピュータならループ1つで済みます。PowerShellを学ぶ最大の動機は、ここにあると言っても過言ではありません。</p>
+
+<h3>7-2. foreach — 「集まりの中身を1つずつ」(最頻出)</h3>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># foreach (受け取る変数 in 配列) { 処理 }</span>
+<span class="p">PS C:\Users\you&gt;</span> $members = @("田中", "佐藤", "鈴木")
+<span class="p">PS C:\Users\you&gt;</span> foreach ($m in $members) {
+&gt;&gt;   "$($m)さん、おはようございます"
+&gt;&gt; }
+<span class="o">田中さん、おはようございます
+佐藤さん、おはようございます
+鈴木さん、おはようございます</span></pre>
+</div>
+<p>配列 <code>$members</code> の中身が、1周ごとに順番に <code>$m</code> へ入り、全員分が終わるとループが終了します。<strong>「配列があったらforeach」</strong>が基本の型です。</p>
+
+<h3>7-3. for — 「回数を決めて繰り返す」</h3>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># for (初期値; 続ける条件; 1周ごとの更新) { 処理 }</span>
+<span class="p">PS C:\Users\you&gt;</span> for ($i = 1; $i -le 5; $i++) {
+&gt;&gt;   "処理 $i 回目"
+&gt;&gt; }
+<span class="o">処理 1 回目
+処理 2 回目
+処理 3 回目
+処理 4 回目
+処理 5 回目</span></pre>
+</div>
+<p><code>$i++</code> は「<code>$i</code> を1増やす」という意味です。「$i を1から始め、5以下の間繰り返し、1周ごとに1増やす」— つまり5回繰り返します。連番ファイルの作成など「回数・番号」が主役のときに使います。</p>
+
+<h3>7-4. while と do-while — 「条件を満たす間、繰り返す」</h3>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># while: 条件を最初に判定(0回実行もありうる)</span>
+<span class="p">PS C:\Users\you&gt;</span> $hp = 3
+<span class="p">PS C:\Users\you&gt;</span> while ($hp -gt 0) {
+&gt;&gt;   "残りHP: $hp"
+&gt;&gt;   $hp--
+&gt;&gt; }
+<span class="o">残りHP: 3
+残りHP: 2
+残りHP: 1</span>
+
+<span class="c"># do-while: 処理してから条件判定(必ず1回は実行される)</span>
+<span class="p">PS C:\Users\you&gt;</span> do {
+&gt;&gt;   $n = Get-Random -Minimum 1 -Maximum 7
+&gt;&gt;   "サイコロ: $n"
+&gt;&gt; } while ($n -ne 6)
+<span class="o">サイコロ: 2
+サイコロ: 5
+サイコロ: 6</span></pre>
+</div>
+<div class="warn">whileの条件が永遠にTrueのままだと<strong>無限ループ</strong>になり、止まらなくなります。その場合は <span class="kbd">Ctrl</span> + <span class="kbd">C</span> で強制停止できます。慌てず押しましょう。</div>
+
+<h3>7-5. break と continue — ループの途中制御</h3>
+<ul>
+<li><code>break</code> … ループ全体を<strong>そこで打ち切る</strong></li>
+<li><code>continue</code> … その周だけスキップして<strong>次の周へ進む</strong></li>
+</ul>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\Users\you&gt;</span> foreach ($n in 1..10) {
+&gt;&gt;   if ($n % 2 -eq 1) { continue }  <span class="c"># 奇数はスキップ</span>
+&gt;&gt;   if ($n -gt 8) { break }         <span class="c"># 8を超えたら終了</span>
+&gt;&gt;   $n
+&gt;&gt; }
+<span class="o">2
+4
+6
+8</span></pre>
+</div>
+<div class="note"><code>1..10</code> は「1から10までの連続した数値の配列」を作る範囲演算子です。ループの練習に便利なので覚えておきましょう。</div>
+
+<h3>7-6. ForEach-Object — パイプラインの中で繰り返す</h3>
+<p>コマンドの結果をパイプ <code>|</code> で受け取りながら1件ずつ処理するときは <code>ForEach-Object</code> を使います。処理中の「今の1件」は自動変数 <code>$_</code> で参照します。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 1〜5 のそれぞれを2乗する($_ が「今の1件」)</span>
+<span class="p">PS C:\Users\you&gt;</span> 1..5 | ForEach-Object { $_ * $_ }
+<span class="o">1
+4
+9
+16
+25</span></pre>
+</div>
+<p><code>foreach文</code>との使い分けは、<strong>「変数に入った配列を回すならforeach文、パイプラインの流れの中で処理するならForEach-Object」</strong>です。詳しくは次章のパイプラインで実感できます。</p>
+
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 9 — ループで九九の一部を作る</div>
+<ol>
+<li><code>for</code> を使って「7の段」(7×1〜7×9)を <code>7 x 1 = 7</code> の形式で表示してください。</li>
+<li>同じことを <code>1..9 | ForEach-Object { ... }</code> でも書いてみましょう。</li>
+</ol>
+<details class="answer"><summary>解答例を見る</summary>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># for版</span>
+for ($i = 1; $i -le 9; $i++) {
+    "7 x $i = $(7 * $i)"
+}
+
+<span class="c"># ForEach-Object版</span>
+1..9 | ForEach-Object { "7 x $_ = $(7 * $_)" }</pre>
+</div>
+<p>同じ結果を2通りで書けることが分かれば十分です。計算結果の埋め込みに <code>$( )</code> を使っている点にも注目してください。</p>
+</details>
+</div>
+
+<div class="exercise">
+<div class="ex-label">📝 練習問題 7</div>
+<ol>
+<li><code>foreach</code> を使って、配列 <code>@("東京","大阪","福岡")</code> の各要素に「支店」を付けて表示してください(例: 東京支店)。</li>
+<li>1〜100の合計を <code>foreach</code>(または <code>for</code>)で計算してください(ヒント: 合計用の変数 <code>$sum = 0</code> を用意し、ループ内で加算)。</li>
+<li>1〜20のうち「3の倍数だけ」を表示してください(ヒント: <code>%</code> と <code>continue</code> または <code>if</code>)。</li>
+</ol>
+<details class="answer"><summary>解答例を見る</summary>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 1.</span>
+foreach ($city in @("東京","大阪","福岡")) { "$($city)支店" }
+
+<span class="c"># 2.  結果は 5050</span>
+$sum = 0
+foreach ($n in 1..100) { $sum += $n }
+$sum
+
+<span class="c"># 3.</span>
+foreach ($n in 1..20) {
+    if ($n % 3 -eq 0) { $n }
+}</pre>
+</div>
+</details>
+</div>
+</section>
+
+<h2 class="chapter" id="ch8"><span class="ch-no">第8章</span>パイプライン</h2>
+<section class="chapter-body">
+<div class="goal"><b>この章のゴール:</b> パイプラインで「絞り込む(Where)→並べ替える(Sort)→選ぶ(Select)」の流れ作業を組み立てられる。PowerShellの真髄を体感する。</div>
+
+<h3>8-1. パイプラインとは — コマンドをつなぐベルトコンベア</h3>
+<p>パイプライン記号 <code>|</code> は、<strong>左のコマンドの結果(オブジェクト)を、右のコマンドに渡す</strong>仕組みです。工場のベルトコンベアのように、データが左から右へ流れながら加工されていきます。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c">  Get-Process   |   Where-Object …  |   Sort-Object …  |  Select-Object …
+  ───────────       ─────────────       ────────────       ─────────────
+  全プロセス取得  →  条件で絞り込む  →   並べ替える     →   必要な列を選ぶ</span></pre>
+</div>
+<p>第1章で説明した「オブジェクト指向シェル」の威力が発揮されるのがここです。流れているのが<strong>ただの文字ではなくプロパティを持ったオブジェクト</strong>なので、「CPU使用量で並べ替え」「名前がsで始まるものだけ」といった指定が正確にできます。</p>
+
+<h3>8-2. Where-Object — 条件で絞り込む</h3>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 実行中のサービスだけに絞り込む($_ は「流れてきた今の1件」)</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-Service | Where-Object { $_.Status -eq "Running" }
+
+<span class="o">Status   Name               DisplayName
+------   ----               -----------
+Running  Appinfo            Application Information
+Running  AudioSrv           Windows Audio
+Running  BFE                Base Filtering Engine
+...</span></pre>
+</div>
+<p><code>$_.Status</code> は「今流れてきたサービスのStatusプロパティ」という意味です。第3章の <code>Get-Member</code> でプロパティ名を調べ、ここで条件に使う — すべてがつながってきます。</p>
+
+<h3>8-3. Sort-Object — 並べ替える</h3>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># メモリ使用量(WS: Working Set)の大きい順に並べ替え</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-Process | Sort-Object WS -Descending</pre>
+</div>
+<p>既定は昇順(小さい→大きい)、<code>-Descending</code> を付けると降順になります。</p>
+
+<h3>8-4. Select-Object — 列を選ぶ・件数を絞る</h3>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 3つを組み合わせ:メモリ使用量トップ5のプロセス名とメモリ量</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-Process |
+&gt;&gt;   Sort-Object WS -Descending |
+&gt;&gt;   Select-Object -First 5 Name, WS
+
+<span class="o">Name                      WS
+----                      --
+chrome            1073741824
+Teams              524288000
+Code               398458880
+OUTLOOK            212992000
+explorer           157286400</span></pre>
+</div>
+<div class="tip">パイプ <code>|</code> の直後で改行すると、長いコマンドを複数行に分けて読みやすく書けます。実務のスクリプトでは必須の書き方です。</div>
+
+<h3>8-5. その他の頻出パイプ仲間</h3>
+<table>
+<tr><th>コマンドレット</th><th>役割</th><th>例</th></tr>
+<tr><td><code>Measure-Object</code></td><td>件数・合計・平均を集計</td><td><code>Get-ChildItem | Measure-Object Length -Sum</code></td></tr>
+<tr><td><code>Group-Object</code></td><td>値ごとにグループ化して数える</td><td><code>Get-Service | Group-Object Status</code></td></tr>
+<tr><td><code>Format-Table</code> / <code>Format-List</code></td><td>表形式 / 一覧形式で表示</td><td><code>… | Format-List *</code>(全プロパティ表示)</td></tr>
+</table>
+
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 10 — 自分のPCを「流れ作業」で調査する</div>
+<ol>
+<li><code>Get-Service | Group-Object Status</code> — 実行中/停止中のサービスがそれぞれ何個あるか数えてみましょう。</li>
+<li><code>Get-Process | Sort-Object CPU -Descending | Select-Object -First 3 Name, CPU</code> — CPUを最も使っているプロセストップ3を表示しましょう。</li>
+<li><code>Get-ChildItem C:\Windows -File | Measure-Object Length -Sum</code> — C:\Windows直下のファイル合計サイズを集計しましょう(Lengthの単位はバイトです)。</li>
+</ol>
+<p>どれも<strong>読み取り専用の操作</strong>なので、何度実行してもPCに影響はありません。安心していろいろ試してください。</p>
+</div>
+
+<div class="exercise">
+<div class="ex-label">📝 練習問題 8</div>
+<ol>
+<li>「停止中(Stopped)のサービスを、名前(Name)のアルファベット順で、最初の10件だけ、NameとDisplayNameの列で」表示するパイプラインを組み立ててください。</li>
+<li><code>1..100</code> をパイプラインに流し、「7の倍数だけに絞り込んで合計する」処理を書いてください(ヒント: <code>Where-Object</code> と <code>Measure-Object -Sum</code>)。</li>
+</ol>
+<details class="answer"><summary>解答例を見る</summary>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 1.</span>
+Get-Service |
+    Where-Object { $_.Status -eq "Stopped" } |
+    Sort-Object Name |
+    Select-Object -First 10 Name, DisplayName
+
+<span class="c"># 2.  結果の Sum は 735</span>
+1..100 |
+    Where-Object { $_ % 7 -eq 0 } |
+    Measure-Object -Sum</pre>
+</div>
+<p>「取得 → 絞り込み → 並べ替え → 選択/集計」— この流れが組み立てられれば、PowerShellの核心はマスターしたと言えます。</p>
+</details>
+</div>
+</section>
+
+<!-- ================= 第4部 ================= -->
+<div class="part-head">第4部 — 関数とスクリプト</div>
+
+<h2 class="chapter" id="ch9"><span class="ch-no">第9章</span>関数の作成</h2>
+<section class="chapter-body">
+<div class="goal"><b>この章のゴール:</b> よく使う処理を関数としてまとめ、パラメータ(引数)や検証属性を付けた「自分専用のコマンドレット」を作れる。</div>
+
+<h3>9-1. 関数とは — 処理に名前を付けて再利用する</h3>
+<p>同じ処理を何度も書くのは非効率ですし、修正時の漏れも生みます。<strong>処理のまとまりに名前を付けて呼び出せるようにしたもの</strong>が関数です。PowerShellの関数名も、コマンドレットと同じく「動詞-名詞」で付けるのが慣例です。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 関数の定義: function 名前 { 処理 }</span>
+<span class="p">PS C:\Users\you&gt;</span> function Get-Greeting {
+&gt;&gt;   "こんにちは!今日は $(Get-Date -Format 'M月d日') です"
+&gt;&gt; }
+
+<span class="c"># 定義した関数は、名前を打つだけで実行できる</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-Greeting
+<span class="o">こんにちは!今日は 7月8日 です</span></pre>
+</div>
+<div class="note">コンソールで定義した関数は、そのウィンドウを閉じると消えます。残したい関数はスクリプトファイル(第10章)に保存します。</div>
+
+<h3>9-2. param() ブロック — 関数に値を渡す</h3>
+<p>関数に外から値(引数)を渡せるようにするには、<code>param()</code> ブロックでパラメータを宣言します。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\Users\you&gt;</span> function Get-Greeting {
+&gt;&gt;   param(
+&gt;&gt;     [string]$Name,
+&gt;&gt;     [string]$Time = "朝"   <span class="c"># = で既定値を指定できる</span>
+&gt;&gt;   )
+&gt;&gt;   "$($Name)さん、$($Time)のあいさつです"
+&gt;&gt; }
+
+<span class="c"># コマンドレットと同じ「-パラメータ名 値」で呼び出す</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-Greeting -Name "田中" -Time "夜"
+<span class="o">田中さん、夜のあいさつです</span>
+
+<span class="c"># Time を省略すると既定値の「朝」が使われる</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-Greeting -Name "佐藤"
+<span class="o">佐藤さん、朝のあいさつです</span></pre>
+</div>
+
+<h3>9-3. 検証属性 — 不正な入力を入口でブロックする</h3>
+<p>パラメータには<strong>検証属性</strong>を付けられます。「必須にする」「範囲を制限する」などのチェックをPowerShellが自動で行ってくれるため、関数の中身をエラー処理だらけにせずに済みます。</p>
+<table>
+<tr><th>属性</th><th>意味</th></tr>
+<tr><td><code>[Parameter(Mandatory)]</code></td><td>必須。省略すると入力を求められる</td></tr>
+<tr><td><code>[ValidateRange(1,100)]</code></td><td>1〜100の範囲のみ許可</td></tr>
+<tr><td><code>[ValidateSet("A","B","C")]</code></td><td>指定した候補のみ許可(Tab補完も効く)</td></tr>
+<tr><td><code>[ValidateNotNullOrEmpty()]</code></td><td>空文字・nullを拒否</td></tr>
+</table>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\Users\you&gt;</span> function Set-Volume {
+&gt;&gt;   param(
+&gt;&gt;     [Parameter(Mandatory)]
+&gt;&gt;     [ValidateRange(0, 100)]
+&gt;&gt;     [int]$Level
+&gt;&gt;   )
+&gt;&gt;   "音量を $Level に設定しました"
+&gt;&gt; }
+
+<span class="p">PS C:\Users\you&gt;</span> Set-Volume -Level 50
+<span class="o">音量を 50 に設定しました</span>
+
+<span class="c"># 範囲外はPowerShellが自動でエラーにしてくれる</span>
+<span class="p">PS C:\Users\you&gt;</span> Set-Volume -Level 150
+<span class="dim">Set-Volume : 引数 "150" が "ValidateRange" の検証に失敗しました。
+引数は 100 以下にしてください…</span></pre>
+</div>
+
+<h3>9-4. 戻り値 — 関数の結果を受け取る</h3>
+<p>PowerShellの関数は、<strong>ブロック内で出力された値がすべて呼び出し元に返る</strong>という特徴があります。<code>return</code> は「ここで終了して値を返す」の意味で使います。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\Users\you&gt;</span> function Get-TaxIncluded {
+&gt;&gt;   param([int]$Price)
+&gt;&gt;   return [math]::Floor($Price * 1.10)
+&gt;&gt; }
+
+<span class="c"># 結果を変数で受け取って再利用できる</span>
+<span class="p">PS C:\Users\you&gt;</span> $total = Get-TaxIncluded -Price 2980
+<span class="p">PS C:\Users\you&gt;</span> "税込価格: $total 円"
+<span class="o">税込価格: 3278 円</span></pre>
+</div>
+<div class="warn">関数内で <code>Write-Output</code> したものや式の結果は、<strong>すべて</strong>戻り値になります。「表示したつもりの文字列が戻り値に混ざる」のはPowerShell初心者の定番バグです。画面表示だけが目的なら <code>Write-Host</code> を使うと戻り値に混ざりません。</div>
+
+<h3>9-5. パイプライン対応の関数(発展)</h3>
+<p><code>ValueFromPipeline</code> を付けると、自作関数もパイプラインで値を受け取れるようになります。<code>process { }</code> ブロックが「流れてきた1件ごと」に実行されます。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\Users\you&gt;</span> function Add-San {
+&gt;&gt;   param(
+&gt;&gt;     [Parameter(ValueFromPipeline)]
+&gt;&gt;     [string]$Name
+&gt;&gt;   )
+&gt;&gt;   process { "$($Name)さん" }
+&gt;&gt; }
+
+<span class="p">PS C:\Users\you&gt;</span> @("田中","佐藤") | Add-San
+<span class="o">田中さん
+佐藤さん</span></pre>
+</div>
+
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 11 — BMI計算関数を作る</div>
+<ol>
+<li>関数 <code>Get-Bmi</code> を作ります。パラメータは <code>[double]$HeightCm</code>(必須)と <code>[double]$WeightKg</code>(必須)。</li>
+<li>BMI = 体重(kg) ÷ (身長(m) の2乗) を計算して返してください(cm→mの変換に注意)。</li>
+<li><code>Get-Bmi -HeightCm 170 -WeightKg 65</code> を実行して、約22.49になれば成功です。</li>
+</ol>
+<details class="answer"><summary>解答例を見る</summary>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre>function Get-Bmi {
+    param(
+        [Parameter(Mandatory)][double]$HeightCm,
+        [Parameter(Mandatory)][double]$WeightKg
+    )
+    $heightM = $HeightCm / 100
+    return [math]::Round($WeightKg / ($heightM * $heightM), 2)
+}</pre>
+</div>
+<p><code>[math]::Round(値, 2)</code> は小数第2位までに丸める書き方です。パラメータを省略して実行すると、Mandatoryのおかげで入力を促されることも確認してみましょう。</p>
+</details>
+</div>
+
+<div class="exercise">
+<div class="ex-label">📝 練習問題 9</div>
+<ol>
+<li>ファイルサイズ(バイト)を受け取り、MB単位に変換して返す関数 <code>Convert-ToMB</code> を作ってください(1MB = 1048576バイト。小数第1位まで)。</li>
+<li>サイズ(S/M/Lのみ許可)を受け取り、価格(S=300, M=400, L=500)を返す関数 <code>Get-CoffeePrice</code> を、<code>ValidateSet</code> と <code>switch</code> を使って作ってください。</li>
+</ol>
+<details class="answer"><summary>解答例を見る</summary>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 1.</span>
+function Convert-ToMB {
+    param([Parameter(Mandatory)][long]$Bytes)
+    return [math]::Round($Bytes / 1MB, 1)
+}
+<span class="c"># PowerShellでは 1KB / 1MB / 1GB という単位が定数として使えます</span>
+
+<span class="c"># 2.</span>
+function Get-CoffeePrice {
+    param(
+        [Parameter(Mandatory)]
+        [ValidateSet("S","M","L")]
+        [string]$Size
+    )
+    switch ($Size) {
+        "S" { 300 }
+        "M" { 400 }
+        "L" { 500 }
+    }
+}</pre>
+</div>
+</details>
+</div>
+</section>
+
+<h2 class="chapter" id="ch10"><span class="ch-no">第10章</span>スクリプトファイル(.ps1)</h2>
+<section class="chapter-body">
+<div class="goal"><b>この章のゴール:</b> コードを .ps1 ファイルに保存し、正しく実行できる。スコープの仕組みを理解し、「変数が消える/残る」現象に説明がつく。</div>
+
+<h3>10-1. スクリプトファイルとは</h3>
+<p>これまでのコードは、ウィンドウを閉じると消えてしまいました。<strong>コードをテキストファイル(拡張子 .ps1)に保存したもの</strong>がスクリプトファイルです。保存しておけば、いつでも・誰でも・何度でも同じ処理を実行できます。「自動化」の実体は、このスクリプトファイルです。</p>
+
+<h3>10-2. スクリプトの作成と実行</h3>
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 12 — 初めてのスクリプトを作って動かす</div>
+<ol>
+<li>作業フォルダを作ります: <code>New-Item -Path C:\PSLesson -ItemType Directory</code>(ハンズオン4で作成済みの場合、この手順は不要です)</li>
+<li>VS Code(またはメモ帳)で新規ファイルを作り、次の内容を入力して <code>C:\PSLesson\hello.ps1</code> として保存します。<strong>文字コードは「UTF-8(BOM付き)」を選んでください</strong>(VS Codeなら右下のエンコード表示から変更できます)。</li>
+</ol>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>hello.ps1<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># hello.ps1 : 初めてのスクリプト</span>
+$name = $env:USERNAME          <span class="c"># ログイン中のユーザー名(環境変数)</span>
+$now  = Get-Date -Format "HH:mm"
+Write-Output "$name さん、こんにちは。現在 $now です。"</pre>
+</div>
+<ol start="3">
+<li>PowerShellで実行します。<strong>パスを明示する</strong>のがルールです。</li>
+</ol>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># フルパスで実行</span>
+<span class="p">PS C:\Users\you&gt;</span> C:\PSLesson\hello.ps1
+<span class="o">you さん、こんにちは。現在 10:45 です。</span>
+
+<span class="c"># そのフォルダに移動している場合は「.\」を付けて実行</span>
+<span class="p">PS C:\Users\you&gt;</span> cd C:\PSLesson
+<span class="p">PS C:\PSLesson&gt;</span> .\hello.ps1</pre>
+</div>
+</div>
+<div class="warn">実行時に「このシステムではスクリプトの実行が無効になっています」と表示されたら、第2章の実行ポリシー設定(<code>Set-ExecutionPolicy RemoteSigned -Scope CurrentUser</code>)を見直してください。また、日本語が文字化けする場合は保存時の文字コードがUTF-8(BOM付き)になっているか確認しましょう。</div>
+<div class="note">カレントフォルダのスクリプトでも <code>hello.ps1</code> だけでは実行できず、<code>.\</code> が必要です。これは「同名の悪意あるスクリプトを誤って実行する」事故を防ぐための仕様です。</div>
+
+<h3>10-3. スクリプトにもparam()が書ける</h3>
+<p>関数と同様、スクリプトファイルの先頭にも <code>param()</code> を書けます。これにより「値を変えて使い回せるスクリプト」になります。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>greet.ps1<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># greet.ps1</span>
+param(
+    [Parameter(Mandatory)]
+    [string]$Name
+)
+Write-Output "$Name さん、ようこそ!"</pre>
+</div>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\PSLesson&gt;</span> .\greet.ps1 -Name "田中"
+<span class="o">田中 さん、ようこそ!</span></pre>
+</div>
+
+<h3>10-4. スコープ — 変数の「見える範囲」</h3>
+<p>スコープとは<strong>変数や関数が有効な範囲</strong>のことです。PowerShellのスコープは入れ子構造になっています。</p>
+<table>
+<tr><th>スコープ</th><th>範囲</th></tr>
+<tr><td>グローバル</td><td>コンソール全体。ウィンドウを閉じるまで有効</td></tr>
+<tr><td>スクリプト</td><td>その .ps1 ファイルの実行中のみ</td></tr>
+<tr><td>ローカル(関数内)</td><td>その関数の実行中のみ</td></tr>
+</table>
+<p>原則はこの2つです:<strong>「内側から外側の変数は読める」「内側での変更は外側に影響しない」</strong>。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\Users\you&gt;</span> $x = "外側の値"
+<span class="p">PS C:\Users\you&gt;</span> function Test-Scope {
+&gt;&gt;   $x = "内側の値"   <span class="c"># 関数内で書き換えたつもりでも…</span>
+&gt;&gt;   "関数の中: $x"
+&gt;&gt; }
+<span class="p">PS C:\Users\you&gt;</span> Test-Scope
+<span class="o">関数の中: 内側の値</span>
+<span class="p">PS C:\Users\you&gt;</span> $x
+<span class="o">外側の値</span>   <span class="c"># ← 外側は変わっていない!</span></pre>
+</div>
+<p>関数内の <code>$x = ...</code> は「外側の$xの変更」ではなく「内側に新しい$xを作る」動作になります。この仕様のおかげで、関数が外の変数をうっかり壊す事故が防がれています。逆に、スクリプトの実行が終わるとスクリプト内の変数は消えるため、<strong>「さっき実行したスクリプトの変数が、コンソールに残っていない」のは正常な動作</strong>です。</p>
+
+<div class="exercise">
+<div class="ex-label">📝 練習問題 10</div>
+<ol>
+<li>第9章で作った <code>Get-Bmi</code> 関数を <code>bmi.ps1</code> として保存し、スクリプトの param() で身長・体重を受け取って結果を表示する形に作り替えてください。</li>
+<li><code>.\bmi.ps1 -HeightCm 170 -WeightKg 65</code> で実行できることを確認してください。</li>
+</ol>
+<details class="answer"><summary>解答例を見る</summary>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>bmi.ps1<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># bmi.ps1</span>
+param(
+    [Parameter(Mandatory)][double]$HeightCm,
+    [Parameter(Mandatory)][double]$WeightKg
+)
+$heightM = $HeightCm / 100
+$bmi = [math]::Round($WeightKg / ($heightM * $heightM), 2)
+Write-Output "あなたのBMIは $bmi です"</pre>
+</div>
+<p>「コンソールで試作 → 関数化 → スクリプト化」という、実務そのままの流れを体験できました。</p>
+</details>
+</div>
+</section>
+
+<!-- ================= 第5部 ================= -->
+<div class="part-head">第5部 — 実務でよく使う操作</div>
+
+<h2 class="chapter" id="ch11"><span class="ch-no">第11章</span>ファイル・フォルダ操作</h2>
+<section class="chapter-body">
+<div class="goal"><b>この章のゴール:</b> ファイルの一覧・作成・コピー・移動・削除・リネームをコマンドで自在に行える。「日付フォルダへのバックアップ」を自作できる。</div>
+
+<h3>11-1. 基本コマンド一覧</h3>
+<table>
+<tr><th>コマンドレット</th><th>役割</th><th>エイリアス</th></tr>
+<tr><td><code>Get-ChildItem</code></td><td>一覧表示</td><td><code>dir</code> / <code>ls</code> / <code>gci</code></td></tr>
+<tr><td><code>Set-Location</code></td><td>フォルダ移動</td><td><code>cd</code></td></tr>
+<tr><td><code>New-Item</code></td><td>ファイル/フォルダ作成</td><td><code>ni</code></td></tr>
+<tr><td><code>Copy-Item</code></td><td>コピー</td><td><code>cp</code> / <code>copy</code></td></tr>
+<tr><td><code>Move-Item</code></td><td>移動</td><td><code>mv</code> / <code>move</code></td></tr>
+<tr><td><code>Rename-Item</code></td><td>名前の変更</td><td><code>ren</code></td></tr>
+<tr><td><code>Remove-Item</code></td><td>削除</td><td><code>rm</code> / <code>del</code></td></tr>
+<tr><td><code>Get-Content</code> / <code>Set-Content</code></td><td>テキストの読み / 書き</td><td><code>cat</code> / —</td></tr>
+<tr><td><code>Test-Path</code></td><td>存在確認</td><td>—</td></tr>
+</table>
+
+<h3>11-2. 一覧の取得と絞り込み</h3>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 拡張子 .log のファイルだけ、サブフォルダも含めて(-Recurse)探す</span>
+<span class="p">PS C:\PSLesson&gt;</span> Get-ChildItem C:\PSLesson -Filter *.log -Recurse
+
+<span class="c"># ファイルのみ / フォルダのみ</span>
+<span class="p">PS C:\PSLesson&gt;</span> Get-ChildItem -File
+<span class="p">PS C:\PSLesson&gt;</span> Get-ChildItem -Directory
+
+<span class="c"># 「30日以上前に更新されたファイル」— パイプラインとの合わせ技</span>
+<span class="p">PS C:\PSLesson&gt;</span> Get-ChildItem -File |
+&gt;&gt;   Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) }</pre>
+</div>
+
+<h3>11-3. 作成・コピー・移動・削除</h3>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># フォルダとファイルを作る</span>
+<span class="p">PS C:\PSLesson&gt;</span> New-Item -Path .\data -ItemType Directory
+<span class="p">PS C:\PSLesson&gt;</span> New-Item -Path .\data\memo.txt -ItemType File
+
+<span class="c"># テキストを書き込む(Set-Contentは上書き / Add-Contentは追記)</span>
+<span class="p">PS C:\PSLesson&gt;</span> Set-Content -Path .\data\memo.txt -Value "1行目のメモ"
+<span class="p">PS C:\PSLesson&gt;</span> Add-Content -Path .\data\memo.txt -Value "2行目のメモ"
+<span class="p">PS C:\PSLesson&gt;</span> Get-Content .\data\memo.txt
+<span class="o">1行目のメモ
+2行目のメモ</span>
+
+<span class="c"># コピー(フォルダごとなら -Recurse)、移動、リネーム</span>
+<span class="p">PS C:\PSLesson&gt;</span> Copy-Item .\data\memo.txt .\data\memo_copy.txt
+<span class="p">PS C:\PSLesson&gt;</span> Rename-Item .\data\memo_copy.txt memo_backup.txt
+
+<span class="c"># 削除 — ごみ箱に入らず即消えるので慎重に!</span>
+<span class="p">PS C:\PSLesson&gt;</span> Remove-Item .\data\memo_backup.txt</pre>
+</div>
+<div class="warn"><code>Remove-Item</code> で削除したものは<strong>ごみ箱に入りません(復元できません)</strong>。削除系のコマンドを試すときは、まず <code>-WhatIf</code> パラメータを付けて実行しましょう。「実際には何もせず、実行したら何が起きるか」だけを表示してくれる、多くのコマンドレット共通の安全装置です。<br><code>Remove-Item *.txt -WhatIf</code> → <em>WhatIf: 対象 "C:\...\memo.txt" に対して操作 "ファイルの削除" を実行しています。</em></div>
+
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 13 — 日付フォルダへのバックアップを自作する</div>
+<p>実務頻出の「今日の日付のフォルダを作って、そこへファイルをコピーする」を作ります。</p>
+<ol>
+<li><code>C:\PSLesson\data</code> に、練習用のtxtファイルを2〜3個作ってください(ハンズオン内のNew-Item / Set-Contentを参考に)。</li>
+<li>次のスクリプトを <code>backup.ps1</code> として保存し、実行してみましょう。</li>
+</ol>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>backup.ps1<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># backup.ps1 : dataフォルダを日付付きフォルダへバックアップ</span>
+$source = "C:\PSLesson\data"
+$dest   = "C:\PSLesson\backup_$(Get-Date -Format 'yyyyMMdd')"
+
+if (-not (Test-Path $source)) {
+    Write-Output "コピー元が見つかりません: $source"
+    exit                       <span class="c"># スクリプトをここで終了</span>
+}
+if (-not (Test-Path $dest)) {
+    New-Item -Path $dest -ItemType Directory | Out-Null
+}
+Copy-Item -Path "$source\*" -Destination $dest -Recurse
+$count = (Get-ChildItem $dest -File -Recurse).Count
+Write-Output "バックアップ完了: $dest($count 個のファイル)"</pre>
+</div>
+<p><code>| Out-Null</code> は「結果の表示を捨てる」という意味で、New-Itemの作成メッセージを非表示にするために付けています。これまでの章の知識(変数・if・Test-Path・文字列展開)が総動員されていることを確認してください。</p>
+</div>
+
+<div class="exercise">
+<div class="ex-label">📝 練習問題 11</div>
+<ol>
+<li><code>C:\PSLesson</code> 以下のすべての .txt ファイルの合計サイズ(バイト)を求めてください。</li>
+<li><code>C:\PSLesson\data</code> の .txt ファイルをすべて .bak にリネームするワンライナー(1行コマンド)を書いてください(ヒント: <code>Get-ChildItem | Rename-Item</code>、新しい名前は <code>{ $_.Name -replace '\.txt$', '.bak' }</code>)。まず <code>-WhatIf</code> で確認しましょう。</li>
+</ol>
+<details class="answer"><summary>解答例を見る</summary>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 1.</span>
+Get-ChildItem C:\PSLesson -Filter *.txt -Recurse |
+    Measure-Object Length -Sum
+
+<span class="c"># 2. まず -WhatIf で予行演習してから本番実行</span>
+Get-ChildItem C:\PSLesson\data -Filter *.txt |
+    Rename-Item -NewName { $_.Name -replace '\.txt$', '.bak' } -WhatIf</pre>
+</div>
+<p>2は「パイプで流れてきた各ファイルに対し、名前の.txtを.bakに置換した新名を適用する」という意味です。<code>-replace</code>(第5章)がここで活きてきます。</p>
+</details>
+</div>
+</section>
+
+<h2 class="chapter" id="ch12"><span class="ch-no">第12章</span>プロセス・サービス管理</h2>
+<section class="chapter-body">
+<div class="goal"><b>この章のゴール:</b> 実行中のプロセスやWindowsサービスの状態を調査し、安全に起動・停止できる。</div>
+
+<h3>12-1. プロセスとは / サービスとは</h3>
+<ul>
+<li><strong>プロセス</strong> … 実行中のプログラムそのもの。メモ帳を開けば notepad のプロセスが生まれます。タスクマネージャーで見えるものです。</li>
+<li><strong>サービス</strong> … 画面を持たず、裏で動き続けるプログラム(印刷スプーラー、Windows Updateなど)。PC起動時に自動で開始されるものが多くあります。</li>
+</ul>
+
+<h3>12-2. Get-Process — プロセスの調査</h3>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 名前を指定して調べる(*でワイルドカードも可)</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-Process -Name notepad
+
+<span class="o">Handles  NPM(K)    PM(K)      WS(K)     CPU(s)     Id  SI ProcessName
+-------  ------    -----      -----     ------     --  -- -----------
+    215      12     3456      15872       0.31   4321   1 notepad</span></pre>
+</div>
+<p>主な列の意味 — <strong>WS(K)</strong>: 使用中の物理メモリ(KB)、<strong>CPU(s)</strong>: 消費したCPU時間(秒)、<strong>Id</strong>: プロセスID(PID。プロセスを特定する番号)。</p>
+
+<h3>12-3. プロセスの起動と停止</h3>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># メモ帳を起動する</span>
+<span class="p">PS C:\Users\you&gt;</span> Start-Process notepad
+
+<span class="c"># 名前を指定して停止する(そのメモ帳が閉じます)</span>
+<span class="p">PS C:\Users\you&gt;</span> Stop-Process -Name notepad</pre>
+</div>
+<div class="warn"><code>Stop-Process</code> は<strong>保存確認なしの強制終了</strong>です。編集中のデータは失われます。実務では、まず <code>-WhatIf</code> で対象を確認し、同名プロセスが複数ある場合は <code>-Id</code>(PID指定)で狙い撃ちするのが安全です。</div>
+
+<h3>12-4. Get-Service — サービスの調査と操作</h3>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 印刷スプーラーサービスの状態を確認</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-Service -Name Spooler
+
+<span class="o">Status   Name               DisplayName
+------   ----               -----------
+Running  Spooler            Print Spooler</span>
+
+<span class="c"># サービスの停止・開始・再起動(管理者権限が必要)</span>
+<span class="p">PS C:\Users\you&gt;</span> Stop-Service -Name Spooler
+<span class="p">PS C:\Users\you&gt;</span> Start-Service -Name Spooler
+<span class="p">PS C:\Users\you&gt;</span> Restart-Service -Name Spooler</pre>
+</div>
+<div class="note">サービスの操作には<strong>管理者権限</strong>が必要です。スタートメニューでPowerShellを右クリック →「管理者として実行」で起動したウィンドウで行ってください。「印刷がおかしいときはSpoolerを再起動」は、ヘルプデスク業務の定番技です。</div>
+
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 14 — メモ帳を起動→調査→終了する</div>
+<ol>
+<li><code>Start-Process notepad</code> でメモ帳を起動します(画面にメモ帳が開きます)。</li>
+<li><code>Get-Process -Name notepad</code> で、Id と WS を確認します。</li>
+<li><code>(Get-Process -Name notepad).StartTime</code> で起動時刻を取り出してみましょう。</li>
+<li><code>Stop-Process -Name notepad</code> で終了させ、再度 <code>Get-Process -Name notepad</code> を実行して「見つからない」エラーになる(=本当に終了した)ことを確認します。</li>
+</ol>
+</div>
+
+<div class="exercise">
+<div class="ex-label">📝 練習問題 12</div>
+<ol>
+<li>「メモリ使用量(WS)が100MB以上のプロセス」を、WSの大きい順に、NameとWSの列だけで表示してください(ヒント: <code>100MB</code> という書き方がそのまま使えます)。</li>
+<li>「スタートアップの種類が自動(StartType が Automatic)なのに停止している(Status が Stopped)サービス」の一覧を表示してください。実務では障害調査でよく使う条件です。</li>
+</ol>
+<details class="answer"><summary>解答例を見る</summary>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 1.</span>
+Get-Process |
+    Where-Object { $_.WS -ge 100MB } |
+    Sort-Object WS -Descending |
+    Select-Object Name, WS
+
+<span class="c"># 2.</span>
+Get-Service |
+    Where-Object { ($_.StartType -eq "Automatic") -and ($_.Status -eq "Stopped") }</pre>
+</div>
+</details>
+</div>
+</section>
+
+<h2 class="chapter" id="ch13"><span class="ch-no">第13章</span>エラー処理</h2>
+<section class="chapter-body">
+<div class="goal"><b>この章のゴール:</b> <code>try / catch / finally</code> でエラーに備えたスクリプトが書ける。<code>-ErrorAction</code> と <code>$ErrorActionPreference</code> の関係を理解する。</div>
+
+<h3>13-1. なぜエラー処理が必要か</h3>
+<p>自動化スクリプトは<strong>人が見ていないところで動く</strong>ことが多いものです。「ファイルがなかった」「ネットワークが切れた」などの不測の事態に、①途中で黙って壊れたまま進む、②意味不明なエラーで止まる、のではなく、<strong>「エラーを検知して、記録し、安全に対処する」</strong>のがエラー処理の目的です。</p>
+
+<h3>13-2. 2種類のエラー — 終了エラーと非終了エラー</h3>
+<ul>
+<li><strong>終了エラー(Terminating)</strong> … 処理の続行が不可能な致命的エラー。スクリプトが停止します。</li>
+<li><strong>非終了エラー(Non-Terminating)</strong> … エラーを表示しつつ<strong>処理は続行される</strong>エラー。<code>Get-ChildItem</code> でアクセス拒否のフォルダに当たった場合などです。</li>
+</ul>
+<p>この区別が重要なのは、次の <code>try/catch</code> が<strong>終了エラーしか捕まえられない</strong>からです。</p>
+
+<h3>13-3. try / catch / finally — エラーの受け皿</h3>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\Users\you&gt;</span> try {
+&gt;&gt;   <span class="c"># エラーが起きるかもしれない処理</span>
+&gt;&gt;   Get-Content "C:\存在しないファイル.txt" -ErrorAction Stop
+&gt;&gt;   "読み込み成功"
+&gt;&gt; } catch {
+&gt;&gt;   <span class="c"># エラーが起きたときだけ実行される</span>
+&gt;&gt;   "エラーが発生しました: $($_.Exception.Message)"
+&gt;&gt; } finally {
+&gt;&gt;   <span class="c"># 成功でも失敗でも、最後に必ず実行される</span>
+&gt;&gt;   "--- 処理終了 ---"
+&gt;&gt; }
+<span class="o">エラーが発生しました: パス 'C:\存在しないファイル.txt' が存在しないため検出できません。
+--- 処理終了 ---</span></pre>
+</div>
+<p>ポイントは3つあります。</p>
+<ul>
+<li><code>-ErrorAction Stop</code> … 非終了エラーを<strong>終了エラーに格上げ</strong>して、catchで捕まえられるようにするパラメータ。<strong>「try内のコマンドレットには -ErrorAction Stop」が定石</strong>です。</li>
+<li><code>$_</code>(catch内)… 発生したエラーの情報が入っています。<code>$_.Exception.Message</code> でエラーメッセージを取り出せます。</li>
+<li><code>finally</code> … 後片付け(ファイルを閉じる、接続を切る等)の置き場所。不要なら省略できます。</li>
+</ul>
+
+<h3>13-4. $ErrorActionPreference — 既定の動作を決める変数</h3>
+<p><code>-ErrorAction</code> を毎回書く代わりに、スクリプト全体の既定値を変数で指定できます。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># スクリプト冒頭に書くと、以後のエラーはすべて Stop 扱いになる</span>
+$ErrorActionPreference = "Stop"</pre>
+</div>
+<table>
+<tr><th>値</th><th>非終了エラーが起きたときの動作</th></tr>
+<tr><td><code>Continue</code></td><td>エラーを表示して続行(既定値)</td></tr>
+<tr><td><code>Stop</code></td><td>終了エラーに格上げして停止(try/catchで捕捉可能)</td></tr>
+<tr><td><code>SilentlyContinue</code></td><td>エラーを表示せず続行(乱用注意)</td></tr>
+</table>
+<div class="warn"><code>SilentlyContinue</code> はエラーを「なかったこと」にします。原因調査を困難にするため、「エラーが出ても構わないと確信できる箇所」(存在チェックなど)に限定して使いましょう。</div>
+
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 15 — バックアップスクリプトを頑丈にする</div>
+<p>第11章の <code>backup.ps1</code> を、try/catch入りに改造します。次の内容で <code>backup2.ps1</code> を作成し、①正常時、②<code>$source</code> をわざと存在しないパスに書き換えた異常時、の両方を実行して動作の違いを確認してください。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>backup2.ps1<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># backup2.ps1 : エラー処理付きバックアップ</span>
+$ErrorActionPreference = "Stop"
+$source = "C:\PSLesson\data"
+$dest   = "C:\PSLesson\backup_$(Get-Date -Format 'yyyyMMdd')"
+
+try {
+    if (-not (Test-Path $dest)) {
+        New-Item -Path $dest -ItemType Directory | Out-Null
+    }
+    Copy-Item -Path "$source\*" -Destination $dest -Recurse
+    Write-Output "バックアップ成功: $dest"
+}
+catch {
+    Write-Output "バックアップ失敗: $($_.Exception.Message)"
+    <span class="c"># 実務ではここでログ出力やメール通知を行う(第17章)</span>
+}
+finally {
+    Write-Output "処理日時: $(Get-Date)"
+}</pre>
+</div>
+</div>
+
+<div class="exercise">
+<div class="ex-label">📝 練習問題 13</div>
+<ol>
+<li>ユーザーから <code>param()</code> でファイルパスを受け取り、<code>Get-Content</code> で内容を表示するスクリプトを書いてください。ファイルが存在しない場合は「ファイルが見つかりません」とだけ表示され、赤いエラーが出ないようにしてください。</li>
+<li>「Test-Pathで事前チェックする方法」と「try/catchで捕まえる方法」の2通りで書いて、それぞれの長所を考えてみましょう。</li>
+</ol>
+<details class="answer"><summary>解答例を見る</summary>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>read-file.ps1<span class="dots"><i></i><i></i><i></i></span></div>
+<pre>param([Parameter(Mandatory)][string]$Path)
+
+<span class="c"># 方法1: 事前チェック(予期できるエラー向き)</span>
+if (Test-Path $Path) {
+    Get-Content $Path
+} else {
+    Write-Output "ファイルが見つかりません: $Path"
+}
+
+<span class="c"># 方法2: try/catch(予期できないエラーも拾える)</span>
+try {
+    Get-Content $Path -ErrorAction Stop
+} catch {
+    Write-Output "ファイルが見つかりません: $Path"
+}</pre>
+</div>
+<p>「予期できるエラーは事前チェック、予期できないエラーはtry/catch」が使い分けの目安です。実務のスクリプトでは両方を併用します。</p>
+</details>
+</div>
+</section>
+
+<h2 class="chapter" id="ch14"><span class="ch-no">第14章</span>リモート操作</h2>
+<section class="chapter-body">
+<div class="goal"><b>この章のゴール:</b> PowerShellリモーティングの仕組み(WinRM)を理解し、<code>Invoke-Command</code> とPSSessionで他のPCを操作する方法を説明・実行できる。</div>
+
+<h3>14-1. PowerShellリモーティングとは</h3>
+<p>ここまでの操作はすべて「自分のPC」が対象でした。PowerShellリモーティングを使うと、<strong>手元のPCから、ネットワーク越しに別のPC(主にサーバー)でコマンドを実行</strong>できます。100台のサーバーの設定確認も、椅子から立たずに完了します。</p>
+<div class="note">この章は<strong>会社のネットワークとサーバー環境がないと完全には実習できません</strong>。環境がない方は、仕組みの理解と「localhost(自分自身)へのリモート接続」での練習にとどめて構いません。</div>
+
+<h3>14-2. 土台となる技術 — WinRM</h3>
+<p>リモーティングの通信は <strong>WinRM(Windows Remote Management)</strong>というサービスが担います。押さえるべき基礎は次のとおりです。</p>
+<ul>
+<li>通信には既定で <strong>TCP 5985番ポート(HTTP)</strong>/ 5986番(HTTPS)を使う</li>
+<li><strong>接続される側</strong>でWinRMが有効になっている必要がある(サーバーOSでは既定で有効、クライアントOSでは無効)</li>
+<li>接続される側で有効化するコマンドは <code>Enable-PSRemoting</code>(管理者権限)</li>
+<li>実行には接続先の<strong>管理者権限を持つ資格情報</strong>が必要</li>
+</ul>
+
+<h3>14-3. Invoke-Command — 1回限りのリモート実行</h3>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># Server01 上で Get-Service を実行し、結果を手元に受け取る</span>
+<span class="p">PS C:\Users\you&gt;</span> Invoke-Command -ComputerName Server01 -ScriptBlock {
+&gt;&gt;   Get-Service -Name Spooler
+&gt;&gt; }
+
+<span class="c"># 複数台に同時実行もできる(カンマ区切り)</span>
+<span class="p">PS C:\Users\you&gt;</span> Invoke-Command -ComputerName Server01, Server02, Server03 -ScriptBlock {
+&gt;&gt;   $env:COMPUTERNAME + " : " + (Get-Date)
+&gt;&gt; }</pre>
+</div>
+<p><code>-ScriptBlock { }</code> の中身が<strong>相手のPC上で</strong>実行されます。「{ }の中は向こうの世界」と意識するのがコツです。手元の変数を渡したいときは <code>-ArgumentList</code> と <code>param()</code> を使います(または <code>$using:変数名</code> という記法)。</p>
+
+<h3>14-4. PSSession — 接続を維持して対話する</h3>
+<p><code>Invoke-Command -ComputerName</code> は毎回「接続→実行→切断」します。何度もやり取りするなら、<strong>接続を張りっぱなしにするPSSession</strong>が効率的です。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># ① セッションを作る(資格情報の入力を求められる)</span>
+<span class="p">PS C:\Users\you&gt;</span> $s = New-PSSession -ComputerName Server01 -Credential (Get-Credential)
+
+<span class="c"># ② セッションを使って何度でも実行(変数も相手側に保持される)</span>
+<span class="p">PS C:\Users\you&gt;</span> Invoke-Command -Session $s -ScriptBlock { $x = 100 }
+<span class="p">PS C:\Users\you&gt;</span> Invoke-Command -Session $s -ScriptBlock { $x + 1 }
+<span class="o">101</span>
+
+<span class="c"># ③ 対話モードで「乗り込む」ことも可能(プロンプトが相手のものに変わる)</span>
+<span class="p">PS C:\Users\you&gt;</span> Enter-PSSession -Session $s
+<span class="o">[Server01]: PS C:\Users\you\Documents&gt;</span> exit
+
+<span class="c"># ④ 使い終わったら必ず閉じる</span>
+<span class="p">PS C:\Users\you&gt;</span> Remove-PSSession -Session $s</pre>
+</div>
+<table>
+<tr><th>使い分け</th><th>適した場面</th></tr>
+<tr><td><code>Invoke-Command -ComputerName</code></td><td>単発の実行、多数台への一斉実行</td></tr>
+<tr><td><code>New-PSSession</code> + <code>-Session</code></td><td>同じ相手に連続して複数の処理を行う</td></tr>
+<tr><td><code>Enter-PSSession</code></td><td>1台を対話的に調査・操作する</td></tr>
+</table>
+
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 16 — 自分自身にリモート接続してみる(環境があれば)</div>
+<p>管理者権限のPowerShellで、自分のPCを「接続される側」にして練習します。<strong>会社PCでは実施前に管理部門の許可を得てください。</strong></p>
+<ol>
+<li>管理者PowerShellで <code>Enable-PSRemoting -Force</code> を実行します。</li>
+<li><code>Invoke-Command -ComputerName localhost -ScriptBlock { $env:COMPUTERNAME }</code> で、自分のPC名がリモート実行経由で返れば成功です。</li>
+<li><code>Enter-PSSession -ComputerName localhost</code> で乗り込み、プロンプトの先頭に <code>[localhost]:</code> が付くことを確認して <code>exit</code> で戻ります。</li>
+<li>練習が終わったら <code>Disable-PSRemoting -Force</code> で元に戻しておきましょう。</li>
+</ol>
+</div>
+
+<div class="exercise">
+<div class="ex-label">📝 練習問題 14(知識確認)</div>
+<ol>
+<li>リモーティングの通信を担うWindowsのサービス(仕組み)の名前は何でしょうか。</li>
+<li>「20台のサーバーのCドライブ空き容量を一括で調べたい」。使うべきコマンドレットと、おおまかなコマンドの形を書いてください。</li>
+</ol>
+<details class="answer"><summary>解答を見る</summary>
+<p>1. WinRM(Windows Remote Management)。既定ではHTTPの5985番ポートを使います。</p>
+<p>2. <code>Invoke-Command</code> を使います。例:</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre>Invoke-Command -ComputerName (Get-Content .\servers.txt) -ScriptBlock {
+    Get-PSDrive C | Select-Object Name, Free
+}</pre>
+</div>
+<p>サーバー名一覧をテキストファイルから読み込んで渡すのが実務の定番パターンです。</p>
+</details>
+</div>
+</section>
+
+<!-- ================= 第6部 ================= -->
+<div class="part-head">第6部 — 応用・実務活用</div>
+
+<h2 class="chapter" id="ch15"><span class="ch-no">第15章</span>外部データとの連携</h2>
+<section class="chapter-body">
+<div class="goal"><b>この章のゴール:</b> CSV / JSON / XML の読み書きができ、<code>Invoke-RestMethod</code> でWeb API からデータを取得できる。</div>
+
+<h3>15-1. CSV — 実務データ連携の王様</h3>
+<p>CSVはExcelでも開ける表形式のテキストです。PowerShellでは <code>Import-Csv</code> で読み込むと、<strong>1行が1オブジェクト、列名がプロパティ名</strong>になります。つまり、これまで学んだパイプライン(Where / Sort / Select)がそのまま使えます。</p>
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 17 — 社員名簿CSVを読み書きする</div>
+<ol>
+<li>次の内容を <code>C:\PSLesson\members.csv</code> として保存します(VS Codeやメモ帳で。文字コードはUTF-8 BOM付き推奨)。</li>
+</ol>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>members.csv<span class="dots"><i></i><i></i><i></i></span></div>
+<pre>Name,Dept,Age
+田中,営業部,30
+佐藤,開発部,25
+鈴木,営業部,41
+高橋,総務部,35</pre>
+</div>
+<ol start="2"><li>読み込んで、パイプラインで加工してみましょう。</li></ol>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\PSLesson&gt;</span> $members = Import-Csv .\members.csv
+
+<span class="c"># 営業部だけを抽出</span>
+<span class="p">PS C:\PSLesson&gt;</span> $members | Where-Object { $_.Dept -eq "営業部" }
+
+<span class="o">Name Dept   Age
+---- ----   ---
+田中 営業部 30
+鈴木 営業部 41</span>
+
+<span class="c"># 30歳以上を年齢順に並べ、新しいCSVに書き出す</span>
+<span class="p">PS C:\PSLesson&gt;</span> $members |
+&gt;&gt;   Where-Object { [int]$_.Age -ge 30 } |
+&gt;&gt;   Sort-Object { [int]$_.Age } |
+&gt;&gt;   Export-Csv .\over30.csv -NoTypeInformation -Encoding UTF8</pre>
+</div>
+<p>作成された <code>over30.csv</code> をExcelで開いて確認しましょう。</p>
+</div>
+<div class="warn">CSVから読み込んだ値は<strong>すべて文字列</strong>になります。数値として比較・並べ替えするときは、上の例のように <code>[int]$_.Age</code> と変換しましょう。変換を忘れると「9が10より大きい」(文字列比較)という不可解な並び順になります。また、Excelで文字化けする場合は <code>-Encoding UTF8</code>(PowerShell 5.1ではBOM付きになります)を付けてください。</div>
+
+<h3>15-2. JSON — Web世界の共通語</h3>
+<p>JSONはWeb APIや設定ファイルで使われるデータ形式です。<code>ConvertFrom-Json</code>(JSON→オブジェクト)と <code>ConvertTo-Json</code>(オブジェクト→JSON)で相互変換できます。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\Users\you&gt;</span> $json = '{"name": "田中", "skills": ["Excel", "PowerShell"]}'
+<span class="p">PS C:\Users\you&gt;</span> $obj = $json | ConvertFrom-Json
+<span class="p">PS C:\Users\you&gt;</span> $obj.name
+<span class="o">田中</span>
+<span class="p">PS C:\Users\you&gt;</span> $obj.skills[1]
+<span class="o">PowerShell</span>
+
+<span class="c"># 逆方向: ハッシュテーブル → JSON(設定ファイルの保存などに)</span>
+<span class="p">PS C:\Users\you&gt;</span> @{server="srv01"; port=8080} | ConvertTo-Json
+<span class="o">{
+  "server": "srv01",
+  "port": 8080
+}</span></pre>
+</div>
+
+<h3>15-3. XML — 歴史ある構造化データ</h3>
+<p>Windowsの設定ファイルやイベントログでよく登場します。<code>[xml]</code> にキャストすると、タグ構造を <code>.</code> でたどれるようになります。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="p">PS C:\Users\you&gt;</span> [xml]$xml = @"
+&lt;config&gt;
+  &lt;server name="srv01"&gt;
+    &lt;port&gt;8080&lt;/port&gt;
+  &lt;/server&gt;
+&lt;/config&gt;
+"@
+<span class="p">PS C:\Users\you&gt;</span> $xml.config.server.port
+<span class="o">8080</span>
+<span class="p">PS C:\Users\you&gt;</span> $xml.config.server.name
+<span class="o">srv01</span></pre>
+</div>
+<div class="note"><code>@" ... "@</code> は<strong>ヒアストリング</strong>という複数行文字列の書き方です。開始の <code>@"</code> の後ろと、終了の <code>"@</code> の前は必ず改行し、<code>"@</code> は行頭に置きます。</div>
+
+<h3>15-4. Invoke-RestMethod — Web APIを呼び出す</h3>
+<p>Web APIとは「プログラムから使えるWebサービスの窓口」です。<code>Invoke-RestMethod</code> はAPIを呼び出し、返ってきたJSONを<strong>自動でオブジェクトに変換</strong>までしてくれる優れものです。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># GitHubの公開APIでPowerShellリポジトリの情報を取得(認証不要)</span>
+<span class="p">PS C:\Users\you&gt;</span> $repo = Invoke-RestMethod -Uri "https://api.github.com/repos/PowerShell/PowerShell"
+<span class="p">PS C:\Users\you&gt;</span> $repo.full_name
+<span class="o">PowerShell/PowerShell</span>
+<span class="p">PS C:\Users\you&gt;</span> $repo.stargazers_count
+<span class="o">49221</span></pre>
+</div>
+<p>実務では、社内システムのAPI呼び出し、チャットツールへの通知送信(<code>-Method Post -Body ...</code>)、クラウドサービスの操作などに使います。</p>
+
+<div class="exercise">
+<div class="ex-label">📝 練習問題 15</div>
+<ol>
+<li>ハンズオン17の <code>members.csv</code> を使い、「部署(Dept)ごとの人数」を集計してください(ヒント: 第8章の <code>Group-Object</code>)。</li>
+<li><code>Get-Process | Select-Object -First 3 Name, Id | ConvertTo-Json</code> を実行し、オブジェクトがJSONになる様子を観察してください。次に、その結果を <code>ConvertFrom-Json</code> で元に戻せることも確認しましょう。</li>
+</ol>
+<details class="answer"><summary>解答例を見る</summary>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 1.</span>
+Import-Csv .\members.csv | Group-Object Dept
+
+<span class="o">Count Name   Group
+----- ----   -----
+    2 営業部 {@{Name=田中; Dept=営業部; Age=30}, ...}
+    1 開発部 {...}
+    1 総務部 {...}</span>
+
+<span class="c"># 2.</span>
+$json = Get-Process | Select-Object -First 3 Name, Id | ConvertTo-Json
+$json | ConvertFrom-Json</pre>
+</div>
+</details>
+</div>
+</section>
+
+<h2 class="chapter" id="ch16"><span class="ch-no">第16章</span>Active Directory / Microsoft 365 管理</h2>
+<section class="chapter-body">
+<div class="goal"><b>この章のゴール:</b> 企業のID管理におけるPowerShellの役割を理解し、ADユーザー管理の代表的なコマンドと、モジュールの導入方法を知る。</div>
+<div class="note">この章は<strong>企業のシステム管理者向けの内容</strong>です。該当業務がない方は「PowerShellはこういう場面で本領を発揮する」という読み物として眺め、第17章へ進んでいただいて構いません。実習にはADドメイン環境またはMicrosoft 365テナントが必要です。</div>
+
+<h3>16-1. モジュール — PowerShellの拡張パック</h3>
+<p>AD管理やM365管理のコマンドは、標準では入っておらず<strong>モジュール</strong>として追加します。モジュールの扱い方自体は汎用スキルなので、ここで覚えましょう。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># インストール済みモジュールの一覧</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-Module -ListAvailable
+
+<span class="c"># 公開リポジトリ(PowerShell Gallery)からモジュールを入手</span>
+<span class="p">PS C:\Users\you&gt;</span> Install-Module Microsoft.Graph -Scope CurrentUser
+
+<span class="c"># モジュールに含まれるコマンドを調べる</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-Command -Module Microsoft.Graph.Users</pre>
+</div>
+
+<h3>16-2. Active Directory管理の代表コマンド</h3>
+<p>ActiveDirectoryモジュール(RSAT: リモートサーバー管理ツールに含まれる)を導入すると、ユーザーやグループをコマンドで管理できます。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># ユーザーを検索(-Filter で条件指定)</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-ADUser -Filter 'Name -like "田中*"' -Properties Department
+
+<span class="c"># 新入社員のアカウント作成</span>
+<span class="p">PS C:\Users\you&gt;</span> New-ADUser -Name "山本花子" -SamAccountName "h-yamamoto" `
+&gt;&gt;   -Department "営業部" -Enabled $true `
+&gt;&gt;   -AccountPassword (Read-Host -AsSecureString "初期パスワード")
+
+<span class="c"># 無効化されているアカウントの一覧(棚卸しの定番)</span>
+<span class="p">PS C:\Users\you&gt;</span> Search-ADAccount -AccountDisabled | Select-Object Name, LastLogonDate</pre>
+</div>
+<div class="tip">AD管理でPowerShellが輝くのは<strong>「CSVとの合わせ技」</strong>です。人事部から届いた新入社員CSVを <code>Import-Csv</code> で読み、<code>foreach</code> で <code>New-ADUser</code> に流し込めば、100人分のアカウント作成が数分で終わります。第15章までの知識がそのまま活きる世界です。</div>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># CSV一括登録のイメージ(newhires.csv: Name,Sam,Dept の3列)</span>
+Import-Csv .\newhires.csv | ForEach-Object {
+    New-ADUser -Name $_.Name -SamAccountName $_.Sam -Department $_.Dept -Enabled $true
+}</pre>
+</div>
+
+<h3>16-3. Microsoft 365(Microsoft Graph)管理</h3>
+<p>Microsoft 365のユーザー・ライセンス・Teams・Exchange Onlineなども、Microsoft Graph PowerShell SDKで管理できます。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># 接続(ブラウザでのサインインが開く)。Scopesは「何の権限で操作するか」</span>
+<span class="p">PS C:\Users\you&gt;</span> Connect-MgGraph -Scopes "User.Read.All"
+
+<span class="c"># ユーザーの一覧・検索</span>
+<span class="p">PS C:\Users\you&gt;</span> Get-MgUser -Top 10 | Select-Object DisplayName, Mail
+
+<span class="c"># 終わったら切断</span>
+<span class="p">PS C:\Users\you&gt;</span> Disconnect-MgGraph</pre>
+</div>
+<div class="warn">ADやM365への<strong>書き込み系コマンド(New- / Set- / Remove-)は、必ず検証環境またはテストユーザーで試してから</strong>本番に適用してください。<code>-WhatIf</code> が使えるコマンドでは必ず活用を。管理コマンドの威力は「100人分を数分で作れる」と同時に「100人分を数分で壊せる」ことでもあります。</div>
+
+<div class="exercise">
+<div class="ex-label">📝 練習問題 16(知識確認)</div>
+<ol>
+<li>PowerShellに機能を追加する「拡張パック」を何と呼ぶでしょうか。また、PowerShell Galleryからそれを導入するコマンドは?</li>
+<li>「人事のCSVからADユーザーを一括作成する」処理は、この教材で学んだどのコマンド・構文の組み合わせで実現できるでしょうか。3つ挙げてください。</li>
+</ol>
+<details class="answer"><summary>解答を見る</summary>
+<p>1. モジュール。<code>Install-Module モジュール名</code> で導入します。</p>
+<p>2. <code>Import-Csv</code>(第15章)+ <code>ForEach-Object</code> または <code>foreach</code>(第7章)+ <code>New-ADUser</code>(本章)。既存知識の組み合わせで実務が成立することが分かれば、この章の目的は達成です。</p>
+</details>
+</div>
+</section>
+
+<h2 class="chapter" id="ch17"><span class="ch-no">第17章</span>自動化スクリプトの実践</h2>
+<section class="chapter-body">
+<div class="goal"><b>この章のゴール:</b> ログ出力を備えた実務品質のスクリプトを完成させ、タスクスケジューラで毎日自動実行できる状態にする。<strong>本教材の集大成です。</strong></div>
+
+<h3>17-1. 実務スクリプトの3点セット</h3>
+<p>「動くスクリプト」と「実務で使えるスクリプト」の差は、次の3点に集約されます。</p>
+<ol>
+<li><strong>エラー処理</strong>(第13章)— 失敗しても暴走しない</li>
+<li><strong>ログ出力</strong> — 無人実行でも「何が起きたか」を後から追える</li>
+<li><strong>自動起動</strong> — 人がいなくても定時に動く(タスクスケジューラ)</li>
+</ol>
+
+<h3>17-2. ログ出力の設計</h3>
+<p>ログは「時刻 + レベル + メッセージ」を1行として、テキストファイルに追記していくのが基本形です。ログ出力用の関数を1つ作っておくと、スクリプト全体で使い回せます。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>ログ関数の基本形<span class="dots"><i></i><i></i><i></i></span></div>
+<pre>function Write-Log {
+    param(
+        [string]$Message,
+        [ValidateSet("INFO","WARN","ERROR")]
+        [string]$Level = "INFO"
+    )
+    $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') [$Level] $Message"
+    Add-Content -Path $script:LogFile -Value $line
+    Write-Output $line     <span class="c"># 画面にも表示</span>
+}</pre>
+</div>
+<div class="note"><code>$script:LogFile</code> の <code>script:</code> は「スクリプトスコープの変数」という明示です(第10章のスコープの応用)。関数の中からスクリプト冒頭で決めたログファイルパスを参照するために付けています。</div>
+
+<h3>17-3. 集大成 — 実務品質のバックアップスクリプト</h3>
+<div class="handson">
+<div class="hs-label">✋ ハンズオン 18(最終課題)— 完全版バックアップスクリプトを完成させる</div>
+<p>次のスクリプトを <code>C:\PSLesson\daily-backup.ps1</code> として保存し、実行してください。<strong>これまでの全17章の知識が詰まっています。</strong>コメントを頼りに「どの章の知識か」を確認しながら読み解くこと自体が最終演習です。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>daily-backup.ps1<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># =========================================================
+#  daily-backup.ps1 : 日次バックアップ(ログ・世代管理付き)
+# =========================================================</span>
+param(                                          <span class="c"># ← 第9-10章: param</span>
+    [string]$Source  = "C:\PSLesson\data",
+    [string]$DestDir = "C:\PSLesson\backups",
+    [int]$KeepDays   = 7                        <span class="c"># 保存する世代(日数)</span>
+)
+$ErrorActionPreference = "Stop"                 <span class="c"># ← 第13章</span>
+$script:LogFile = Join-Path $DestDir "backup.log"
+
+function Write-Log {                            <span class="c"># ← 第9章: 関数</span>
+    param([string]$Message, [ValidateSet("INFO","WARN","ERROR")][string]$Level = "INFO")
+    $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') [$Level] $Message"
+    Add-Content -Path $script:LogFile -Value $line
+    Write-Output $line
+}
+
+try {
+    <span class="c"># --- 準備:保存先フォルダの確認 --- ← 第6章: if / 第11章: Test-Path</span>
+    if (-not (Test-Path $DestDir)) {
+        New-Item -Path $DestDir -ItemType Directory | Out-Null
+    }
+    Write-Log "バックアップ開始 (Source: $Source)"
+
+    if (-not (Test-Path $Source)) {
+        throw "コピー元が存在しません: $Source"   <span class="c"># 自分でエラーを発生させる</span>
+    }
+
+    <span class="c"># --- 本体:日付フォルダへコピー --- ← 第11章</span>
+    $dest = Join-Path $DestDir (Get-Date -Format 'yyyyMMdd')
+    if (-not (Test-Path $dest)) {
+        New-Item -Path $dest -ItemType Directory | Out-Null
+    }
+    Copy-Item -Path "$Source\*" -Destination $dest -Recurse -Force
+    $count = (Get-ChildItem $dest -File -Recurse).Count
+    Write-Log "コピー完了: $dest($count ファイル)"
+
+    <span class="c"># --- 世代管理:古いバックアップを削除 --- ← 第7-8章: パイプライン</span>
+    $limit = (Get-Date).AddDays(-$KeepDays)
+    Get-ChildItem $DestDir -Directory |
+        Where-Object { $_.CreationTime -lt $limit } |
+        ForEach-Object {
+            Write-Log "古いバックアップを削除: $($_.FullName)" -Level WARN
+            Remove-Item $_.FullName -Recurse -Force
+        }
+
+    Write-Log "すべての処理が正常終了しました"
+}
+catch {                                         <span class="c"># ← 第13章</span>
+    Write-Log "エラー発生: $($_.Exception.Message)" -Level ERROR
+    exit 1    <span class="c"># 異常終了コード(タスクスケジューラが失敗と判定できる)</span>
+}</pre>
+</div>
+<ol>
+<li>実行後、<code>C:\PSLesson\backups</code> に日付フォルダと <code>backup.log</code> ができていることを確認します。</li>
+<li><code>Get-Content C:\PSLesson\backups\backup.log</code> でログを読んでみましょう。</li>
+<li><code>-Source "C:\存在しないフォルダ"</code> を付けて実行し、ERRORログが残ることも確認しましょう。</li>
+</ol>
+</div>
+
+<h3>17-4. タスクスケジューラとの連携 — 毎日自動で動かす</h3>
+<p>Windowsの<strong>タスクスケジューラ</strong>に登録すれば、決まった時刻にスクリプトが自動実行されます。登録もPowerShellでできます(管理者権限で実行)。</p>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>Windows PowerShell(管理者)<span class="dots"><i></i><i></i><i></i></span></div>
+<pre><span class="c"># ① 「何を実行するか」: PowerShellにスクリプトを渡す</span>
+$action = New-ScheduledTaskAction -Execute "powershell.exe" `
+    -Argument "-NoProfile -ExecutionPolicy Bypass -File C:\PSLesson\daily-backup.ps1"
+
+<span class="c"># ② 「いつ実行するか」: 毎日 8:00</span>
+$trigger = New-ScheduledTaskTrigger -Daily -At 8:00
+
+<span class="c"># ③ 登録</span>
+Register-ScheduledTask -TaskName "DailyBackup" -Action $action -Trigger $trigger `
+    -Description "PSLesson 日次バックアップ"
+
+<span class="c"># 手動で試運転 → 結果確認 → 不要になったら削除</span>
+Start-ScheduledTask -TaskName "DailyBackup"
+Get-ScheduledTaskInfo -TaskName "DailyBackup"
+Unregister-ScheduledTask -TaskName "DailyBackup" -Confirm:$false</pre>
+</div>
+<p>引数の意味 — <code>-NoProfile</code>: 個人設定を読み込まず高速・安定に起動 / <code>-ExecutionPolicy Bypass</code>: このタスク実行時のみポリシー確認を省略 / <code>-File</code>: 実行するスクリプトの指定。この3点セットはタスク登録の定型句として覚えてしまいましょう。</p>
+<div class="tip">試運転後は <code>Get-ScheduledTaskInfo</code> の <code>LastTaskResult</code> が <code>0</code>(成功)であること、ログファイルに新しい行が追記されていることの2点を確認します。スクリプト側で <code>exit 1</code> を返しているおかげで、失敗時はここが0以外になり、機械的に検知できます。</div>
+
+<h3>17-5. 卒業、そして次の一歩へ</h3>
+<p>お疲れさまでした!ここまでのハンズオンをすべて手で打ってきたなら、あなたはもう「PowerShell未経験者」ではありません。実務でスクリプトを書き、自動化を任せられるスタートラインに立っています。次のステップとしては以下がおすすめです。</p>
+<ul>
+<li><strong>日常業務を1つ自動化してみる</strong> — 毎日・毎週の定型作業こそ最高の教材です</li>
+<li><strong>公式ドキュメント(Microsoft Learn)を読む習慣</strong> — <code>Get-Help 〜 -Online</code> から飛べます</li>
+<li><strong>PowerShell 7の新機能</strong>(三項演算子、<code>ForEach-Object -Parallel</code> など)や、<strong>Pester</strong>(テストフレームワーク)、<strong>Git</strong>によるスクリプト管理へ進む</li>
+</ul>
+
+<div class="exercise">
+<div class="ex-label">📝 総合演習(最終課題)</div>
+<p>次の要件を満たすスクリプト <code>report.ps1</code> を、自力で設計・作成してください。</p>
+<ol>
+<li>ハンズオン17の <code>members.csv</code> を読み込む(存在しなければERRORログを残して終了)</li>
+<li>部署ごとの人数と平均年齢を集計する</li>
+<li>結果を <code>report_yyyyMMdd.txt</code> に書き出し、処理の開始・終了をログに残す</li>
+</ol>
+<details class="answer"><summary>解答例を見る</summary>
+<div class="console">
+<div class="bar"><span class="ps-ico">≥_</span>report.ps1<span class="dots"><i></i><i></i><i></i></span></div>
+<pre>param([string]$CsvPath = "C:\PSLesson\members.csv")
+$ErrorActionPreference = "Stop"
+$script:LogFile = "C:\PSLesson\report.log"
+
+function Write-Log {
+    param([string]$Message, [string]$Level = "INFO")
+    Add-Content $script:LogFile "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') [$Level] $Message"
+}
+
+try {
+    Write-Log "レポート作成開始"
+    if (-not (Test-Path $CsvPath)) { throw "CSVが見つかりません: $CsvPath" }
+
+    $report = Import-Csv $CsvPath |
+        Group-Object Dept |
+        ForEach-Object {
+            $avg = ($_.Group | Measure-Object { [int]$_.Age } -Average).Average
+            "{0}: {1}名 / 平均 {2:N1} 歳" -f $_.Name, $_.Count, $avg
+        }
+
+    $outFile = "C:\PSLesson\report_$(Get-Date -Format 'yyyyMMdd').txt"
+    Set-Content -Path $outFile -Value $report -Encoding UTF8
+    Write-Log "レポート出力完了: $outFile"
+}
+catch {
+    Write-Log $_.Exception.Message "ERROR"
+    exit 1
+}</pre>
+</div>
+<p>解答例と違っていても、要件を満たして動けば正解です。<code>"{0}: {1}名" -f 値1, 値2</code> はフォーマット演算子という整形の書き方です。ここまで読み解ければ、堂々の卒業です!</p>
+</details>
+</div>
+
+<div class="next-hint">💡 この教材のハンズオンで作成した <code>C:\PSLesson</code> フォルダは、学習が終わったら <code>Remove-Item C:\PSLesson -Recurse -WhatIf</code> → 確認後に <code>-WhatIf</code> を外して削除できます。最後まで「まず -WhatIf」の習慣を忘れずに。</div>
+</section>
+
+<footer>
+ゼロから学ぶ Windows PowerShell 実践入門 — 全17章(ハンズオン18本・練習問題16セット収録)<br>
+動作確認環境: Windows PowerShell 5.1 / PowerShell 7 系
+</footer>
+
+</main>
+</div>
+</body>
+</html>
